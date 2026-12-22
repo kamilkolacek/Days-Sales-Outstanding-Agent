@@ -7,7 +7,7 @@ from .data import Dataset
 
 
 def past_due_accounts(ds: Dataset, sales: float, month_bridge: dict | None) -> list[dict]:
-    disputed = {d["invoice_id"] for d in ds.disputes if d["status"].lower() == "open"}
+    disputed = {d["invoice_id"]: d for d in ds.disputes if d["status"].lower() == "open"}
     moved = {c["customer_id"]: c["days"] for c in month_bridge["customers"]} if month_bridge else {}
     late: dict[str, list[dict]] = {}
     for i in ds.open_invoices:
@@ -27,6 +27,10 @@ def past_due_accounts(ds: Dataset, sales: float, month_bridge: dict | None) -> l
             # full balance of past-due invoices with an open dispute
             "past_due_in_dispute": round(sum(i["open_amount"] for i in invs
                                              if i["invoice_id"] in disputed), 2),
+            # what the customer actually contests, which can be less than the invoice
+            "disputes": [{k: disputed[i["invoice_id"]][k] for k in
+                          ("dispute_id", "invoice_id", "reason", "disputed_amount")}
+                         for i in invs if i["invoice_id"] in disputed],
             "dso_change_since_last_month": moved.get(cid),
         })
     return sorted(rows, key=lambda r: (-r["past_due"], r["customer_id"]))

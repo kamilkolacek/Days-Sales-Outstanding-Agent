@@ -8,6 +8,7 @@ Nothing has been released yet. These changes will make up version 0.1.0.
 
 ### Added
 
+- **Claude's commentary** (2026-12-22): Claude writes the text with blanks, and Python fills in every number. `validate` checks the draft and adds it to the dashboard. Includes `CLAUDE.md` and the `/dso-run` and `/dso-explain` commands.
 - **This changelog** (2026-12-22).
 - **Dashboard** (2026-12-22, [#1](https://github.com/kamilkolacek/Days-Sales-Outstanding-Agent/pull/1)): `analyze` also writes `dashboard.html`, one page with the four headline numbers, the bridge, the six-month trend, AR aging and the five largest past-due accounts.
 - **DSO change bridge** (2026-12-22): splits the change in DSO into sales volume and each customer's AR, since last month-end and since the start of the trend. It also shows how an undated partial payment could change the result.
@@ -15,3 +16,7 @@ Nothing has been released yet. These changes will make up version 0.1.0.
 - **Input checks** (2026-12-22): missing files, duplicate invoices, invalid dates, mixed currencies and similar problems stop the run with a clear message.
 - **Synthetic data** (2026-12-22): the four CSV files from collections-agent, as of October 31, 2026.
 - **Automated tests** (2026-12-22): run on every push, on Python 3.10 to 3.13.
+
+### Changed
+
+- **Disputes** (2026-12-22): the dashboard now shows the amount a customer actually disputes, not the full balance of the disputed invoice.
