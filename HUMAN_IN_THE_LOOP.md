@@ -13,6 +13,8 @@ The calculation engine (`dso_agent`) and the Claude Code workflow that writes th
 | Decision | Agent alone? | Human required |
 |---|---|---|
 | Calculate DSO, the bridge, aging and the other metrics | Yes | None |
+| Enter the general ledger balance (`gl_balance.csv`) | No | Controller, from the ledger itself |
+| Accept or explain a difference between total AR and the ledger | No, it only flags it | Controller |
 | Write the commentary | Yes, as a draft | An approver from `config.APPROVERS` reviews it and runs `approve` |
 | Share the dashboard or commentary with a CFO or anyone else | No | Controller |
 | Contact a customer or agree a payment plan | Recommendation only | Account owner |
@@ -27,7 +29,7 @@ The calculation engine (`dso_agent`) and the Claude Code workflow that writes th
 2. Mark its own commentary as approved.
 3. Send or share the commentary or the dashboard.
 4. State why a customer paid late when the data doesn't show it.
-5. Leave out an open dispute on a top account, or an undated payment.
+5. Leave out an open dispute on a top account, an undated payment, or a difference from the general ledger.
 6. Change the data, the results, the metric definitions or its own settings.
 
 ## How this is enforced
@@ -37,6 +39,7 @@ The calculation engine (`dso_agent`) and the Claude Code workflow that writes th
 | No typed numbers | `validate` rejects digits and number words; Python fills in every figure |
 | Numbers on the right customer | `validate` checks that each customer's figure follows that customer's name |
 | Disputes and data gaps disclosed | `validate` rejects a draft that leaves them out |
+| Ledger differences disclosed | Python compares the totals to the cent; the dashboard and `approve` show the result; `validate` rejects a draft that leaves out a difference or a missing check |
 | No approval by the agent | Settings deny rule, `.claude/hooks/guard.py`, the approver list, and a check that a person is at the terminal |
 | Approvals stay true | Each one is logged with a SHA-256 fingerprint of the numbers, commentary and dashboard; `validate` and `status` cancel it if any of them changed |
 | No sending | There is no send code in the repo |
@@ -50,6 +53,7 @@ The calculation engine (`dso_agent`) and the Claude Code workflow that writes th
 - **Someone with full access could rebuild the whole audit log.** Keep the audit log code that `approve` prints somewhere else, such as in the close checklist. A rebuilt log won't match it.
 - **One approver is enough.** There is no two-person rule.
 - **The guard hook covers approval and the audit log only.** Other protected files are covered by rules for Claude's file-editing tools, which don't inspect every shell command.
+- **The ledger check compares totals only.** It can't tell whether the balance was really taken from the ledger, or find errors that cancel out. A difference is flagged but doesn't block approval.
 - **The checks can't judge meaning.** A sentence can have the right number and still draw the wrong conclusion.
 
 ## Human review checkpoints
@@ -57,7 +61,7 @@ The calculation engine (`dso_agent`) and the Claude Code workflow that writes th
 - [ ] Read the whole commentary, not only the summary
 - [ ] Confirm that each recommended next step makes sense with the account owner
 - [ ] Check the "Data gaps" section, and get any missing payment dates
-- [ ] Agree total AR to the general ledger before sharing
+- [ ] Enter the general ledger balance before the run, and explain any difference before approving
 - [ ] Run `approve`, and record the audit log code outside the repo
 - [ ] Run `status` just before sharing, and share only if it says APPROVED
 - [ ] After any change to `config.py`, record the new `policy_hash` from `analysis.json`

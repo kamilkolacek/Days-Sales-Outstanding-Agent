@@ -34,7 +34,9 @@ class TestMatchesCollectionsAgent(Base):
     ref = REFERENCE["portfolio"]
 
     def test_same_input_files(self):
-        self.assertEqual(self.ds.file_hashes, REFERENCE["input_hashes"])
+        # gl_balance.csv is this repo's own; collections-agent doesn't use it
+        shared = {k: v for k, v in self.ds.file_hashes.items() if k != "gl_balance.csv"}
+        self.assertEqual(shared, REFERENCE["input_hashes"])
         self.assertEqual(self.a["as_of"], REFERENCE["as_of"])
 
     def test_headline_dso_numbers_match(self):

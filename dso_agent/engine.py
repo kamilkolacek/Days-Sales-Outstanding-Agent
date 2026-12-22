@@ -8,7 +8,7 @@ import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import accounts, bridge, calc, config as C
+from . import accounts, bridge, calc, config as C, ledger
 from .data import Dataset
 
 
@@ -44,6 +44,7 @@ def analyze(ds: Dataset, run_id: str) -> dict:
         "policy_hash": policy_hash(),
         "policy": {k: getattr(C, k) for k in dir(C) if k.isupper()},
         "portfolio": {**trend[-1], "customers": len(ds.customers)},
+        "ledger": ledger.compare(ds.ledger, trend[-1]["total_ar"]),
         "change_since_last_month": change_since_last_month(trend),
         "trend": trend,
         "bridges": bridges,

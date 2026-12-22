@@ -62,6 +62,7 @@ def untied_numbers(page: str, a: dict) -> list[str]:
             allowed.update({f"{v:.1f}", f"{v:.2f}", f"{v * 100:.0f}%", f"{v:.1f}%"})
             if v == int(v):
                 allowed.add(str(int(v)))
+            allowed.add(f"${v:,.2f}")                # ledger amounts are shown to the cent
             if v >= 1:
                 allowed.add(f"${v:,.0f}")
     text = " ".join(Text(page).parts).replace(a["run_id"], "")

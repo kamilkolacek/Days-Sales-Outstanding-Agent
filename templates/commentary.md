@@ -17,4 +17,4 @@ drafted_by: claude
 
 ## Data gaps
 
-<What the data can't show, including any undated payments and how much they could change the result.>
+<What the data can't show, including any undated payments and how much they could change the result. If total AR doesn't match the general ledger, or wasn't checked, say: The general ledger balance {{ledger.compared}} total AR.>
