@@ -1,35 +1,106 @@
 # dso-agent
 
-**A Claude Code agent that tells a CFO or controller why DSO moved and which accounts to act on.** Python calculates every number, Claude explains them, and a person approves before anything is shared.
+[![tests](https://github.com/kamilkolacek/Days-Sales-Outstanding-Agent/actions/workflows/tests.yml/badge.svg)](https://github.com/kamilkolacek/Days-Sales-Outstanding-Agent/actions/workflows/tests.yml)
+![python](https://img.shields.io/badge/python-3.10%2B-blue)
+![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
-Part of an order-to-cash (O2C) agent series with [collections-agent](https://github.com/kamilkolacek/collections-agent). All data is synthetic, for the fictional **Lumina Streaming Co.**
+**An open-source Claude Code agent that tells a CFO or controller why DSO moved and which accounts to act on.**
 
-> **In progress.** Working today: the metrics, the DSO change bridge, the dashboard and Claude's commentary. Still to come: the full README, process diagram and sample run.
+Part of an order-to-cash (O2C) agent series with [collections-agent](https://github.com/kamilkolacek/collections-agent), which ranks overdue accounts and drafts the emails. All data is synthetic, for the fictional **Lumina Streaming Co.**
 
-## Try it
-
-You need Python 3.10+. There are no packages to install.
-
-```bash
-python3 -m dso_agent analyze               # calculate everything and write the dashboard
-python3 -m unittest discover tests -v      # run the tests
-```
-
-`analyze` creates a folder in `output/runs/` with `analysis.json` (every number) and `dashboard.html` (open it in any browser).
+> Python does the math. Claude explains it. A person approves it before anyone shares it.
 
 ![The DSO dashboard](docs/dashboard.png)
 
-To add Claude's commentary, open the folder in [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) and run `/dso-run`. Use `/dso-explain` to ask a question about the latest run.
+---
 
-## How the commentary stays accurate
+## What it does
 
-Claude never types a number. It writes a blank, and Python fills it in from the analysis:
+| | |
+|---|---|
+| **Measures DSO** | DSO, Best Possible DSO, Average Days Delinquent, Collection Effectiveness Index, AR aging and a six-month trend. |
+| **Explains the change** | A bridge splits the change in DSO into sales volume and each customer's AR. The parts add up to the total. |
+| **Names the accounts to act on** | The five largest past-due balances, with the days of DSO each is worth, the oldest item and any disputed amount. |
+| **Writes the commentary** | Claude explains the story in plain words and recommends a next step for each account. |
+| **Puts it on one page** | A single HTML file that opens in any browser and loads nothing from the internet. |
+
+See a complete example in [`examples/sample-run/`](examples/sample-run/): the [commentary](examples/sample-run/commentary.md), the [draft Claude wrote](examples/sample-run/commentary_draft.md) and [every number behind it](examples/sample-run/analysis.json). To open the [dashboard](examples/sample-run/dashboard.html) itself, download the repo first, because GitHub shows HTML files as code.
+
+---
+
+## 5-minute quickstart
+
+**You need:** Python 3.10+ and [Claude Code](https://docs.claude.com/en/docs/claude-code/overview). There are no packages to install.
+
+```bash
+# 1. Get the code
+git clone https://github.com/kamilkolacek/Days-Sales-Outstanding-Agent.git
+cd Days-Sales-Outstanding-Agent
+
+# 2. Calculate everything
+python3 -m dso_agent analyze
+```
+
+You'll see something like:
+
+```
+Run 2026-10-31_190838  (as of 2026-10-31)  ->  output/runs/2026-10-31_190838
+  Total AR $2,939,942 | past due $1,655,927 (56%)
+  DSO 74.4 | best possible 32.5 | average days delinquent 41.9
+  Collection effectiveness 64.6% ($3,021,288 collected of $4,677,215 collectible)
+  ...
+  Why DSO moved, 2026-09-30 to 2026-10-31
+    Opening DSO                      69.06
+    Sales volume                     +0.00
+    Horizon Sports Network           +3.61   (past due +3.47, not yet due +0.14)
+    ...
+    Closing DSO                      74.36   (change +5.30)
+```
+
+```bash
+# 3. Have Claude write the commentary
+claude
+> /dso-run
+```
+
+Claude reads the results, writes the commentary, checks it and adds it to `dashboard.html` in the run folder. Then it stops and waits for you.
+
+```bash
+# 4. Run the tests
+python3 -m unittest discover tests -v
+```
+
+---
+
+## How it works
+
+![How dso-agent works](docs/process.png)
+
+### Claude never types a number
+
+It writes a blank, and Python fills it in from the analysis, including the direction:
 
 | Claude writes | The reader sees |
 |---|---|
 | `DSO {{dso.moved}} in the last month to {{dso}}.` | DSO rose 5.3 days in the last month to 74.4 days. |
 
-`python3 -m dso_agent validate` rejects a draft that has a typed number, an unknown blank, a number on the wrong customer, a missing top account, or an undisclosed dispute or data gap. It can't judge whether a sentence is wise or complete, so a controller reviews the commentary before anyone shares it.
+### Six checks on every draft
+
+A draft can't reach the dashboard until `python3 -m dso_agent validate` passes all of them:
+
+| # | Check |
+|---|---|
+| K1 | It is marked as a draft, written by Claude, for this run |
+| K2 | Every blank is a fact Python calculated |
+| K3 | No number is typed by hand, in digits or in words |
+| K4 | A customer's number follows that customer's name in the same sentence |
+| K5 | All sections are there, every top account is named, and disputes and data gaps are disclosed |
+| K6 | No links, email addresses or HTML |
+
+The checks can't judge whether a sentence is wise or true. That is the controller's job, and the page says "Not yet approved" to make it clear. [HUMAN_IN_THE_LOOP.md](HUMAN_IN_THE_LOOP.md) lists who decides what, and what this version doesn't enforce.
+
+---
 
 ## Metric definitions
 
@@ -39,26 +110,72 @@ Claude never types a number. It writes a blank, and Python fills it in from the 
 | **Best Possible DSO** | Current (not yet due) AR ÷ last-90-day sales × 90 |
 | **Average Days Delinquent (ADD)** | DSO − Best Possible DSO |
 | **Collection Effectiveness Index (CEI)** | (Beginning AR + sales − ending AR) ÷ (beginning AR + sales − ending current AR) × 100, over the same 90 days |
+| **Bridge: sales volume** | Opening AR ÷ closing sales × 90, minus opening AR ÷ opening sales × 90 |
+| **Bridge: each customer's AR** | (Closing balance − opening balance) ÷ closing sales × 90, split into past-due AR and AR not due yet |
 
-DSO, Best Possible DSO and ADD use the same formulas and data as collections-agent, and a test checks that they match its published sample run.
+DSO, Best Possible DSO and ADD use the same formulas and data as collections-agent, and a test checks that they match its published sample run. The windows and aging buckets are in [`dso_agent/config.py`](dso_agent/config.py).
 
-## The DSO change bridge
+**Good to know**
 
-The bridge explains the change in DSO between two dates, in days. It runs twice: against last month-end, and against the start of the six-month trend.
+- **Two bridges.** One runs from last month-end, and one from the start of the six-month trend.
+- **Sales volume is measured first.** This is a convention. Measuring it second would move a small amount between the two parts.
+- **Accounts are ranked by past-due balance only.** For risk scores and a collections worklist, use collections-agent.
+- **Undated partial payments.** The aging file doesn't say when a partial payment arrived, so it is treated as received before every date in the trend. One invoice is affected (INV-1018-202606, $60,000 paid). The bridge also shows the result if the money arrived after the opening date.
 
-| Part | How it is calculated |
+---
+
+## Commands
+
+| In Claude Code | What it does |
 |---|---|
-| **Sales volume** | Opening AR ÷ closing sales × 90, minus opening AR ÷ opening sales × 90 |
-| **Each customer's AR** | (Closing balance − opening balance) ÷ closing sales × 90, split into past-due AR and AR not due yet |
+| `/dso-run` | Full run: calculate, write the commentary, check it, build the dashboard |
+| `/dso-explain [question]` | Answers a question about the latest run or one customer |
 
-The parts add up to the total change exactly, and tests check this for every pair of months in the trend. Sales volume is measured first, which is a convention: measuring it second would move a small amount between the two parts.
+| In a terminal | What it does |
+|---|---|
+| `python3 -m dso_agent analyze` | Calculates everything and writes a new run folder |
+| `python3 -m dso_agent facts [words]` | Lists the numbers Claude can use, with their wording |
+| `python3 -m dso_agent validate` | Checks the draft, fills in its numbers and updates the dashboard |
 
-**Known limitation:** the aging file has no date for partial payments, so they are treated as received before every date in the trend. One invoice is affected (INV-1018-202606, $60,000 paid), which can understate past AR balances by up to that amount. The bridge also reports what the change would be if the payment had arrived after the opening date.
+---
 
-## Accounts to act on
+## The data
 
-The dashboard lists the five largest past-due balances. It shows how many days of DSO each is worth, how old the oldest item is, and how much the customer disputes. This ranks by balance only. For risk scores and a collections worklist, use collections-agent.
+Twenty fictional B2B customers with 13 months of invoices and payments, as of **October 31, 2026**. The files are copied from collections-agent.
 
-Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+```
+data/customer_master.csv    segment, terms, account owner
+data/ar_aging.csv           open invoices as of 2026-10-31
+data/payment_history.csv    paid invoices, Oct 2025 to Oct 2026
+data/disputes.csv           open disputes
+```
 
-MIT License
+**To use your own data**, export the same four files with the same column names and run `python3 -m dso_agent analyze --data path/to/folder`. Include at least nine months of invoices, because the oldest point on the trend looks back 90 days. Missing files, duplicate invoices, invalid dates, mixed currencies and similar problems stop the run with a clear message. Read the data note in [HUMAN_IN_THE_LOOP.md](HUMAN_IN_THE_LOOP.md) first.
+
+---
+
+## Repo layout
+
+```
+CLAUDE.md                    agent instructions and hard rules
+HUMAN_IN_THE_LOOP.md         who decides what, and known limitations
+CHANGELOG.md                 what changed
+.claude/commands/            /dso-run and /dso-explain
+.claude/settings.json        what Claude may run and may not edit
+dso_agent/                   Python engine: config, data, calc, bridge, accounts, facts,
+                             commentary, dashboard, engine, cli
+templates/commentary.md      outline of the commentary
+data/                        synthetic inputs
+docs/                        dashboard picture and process diagram
+examples/sample-run/         a complete example run
+tests/                       automated tests
+.github/workflows/tests.yml  runs the tests on Python 3.10 to 3.13
+```
+
+---
+
+## Disclaimer
+
+Demo project with synthetic data. It's not accounting advice. Review the definitions with your controller before you use anything like this for real reporting.
+
+MIT License · Built by [Kamil Kolacek](https://www.linkedin.com/in/kamil-kolacek) with Claude Code.
