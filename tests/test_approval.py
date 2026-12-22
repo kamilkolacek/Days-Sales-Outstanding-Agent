@@ -14,11 +14,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from dso_agent import approval, audit, cli
+from dso_agent import approval, audit, cli, config
 
 ROOT = Path(__file__).resolve().parent.parent
 DRAFT = (ROOT / "tests/fixtures/commentary_draft.md").read_text(encoding="utf-8")
-WHO = "Sam Rivera"
+WHO = "Sam Rivera"  # a made-up approver, so no test approves in a real person's name
 
 
 class Base(unittest.TestCase):
@@ -27,6 +27,9 @@ class Base(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
+        listed = mock.patch.object(config, "APPROVERS", {WHO: "controller"})
+        listed.start()
+        self.addCleanup(listed.stop)
         self.out = tmp.name
         self.cli("analyze", "--data", str(ROOT / "data"))
         runs = Path(self.out) / "runs"

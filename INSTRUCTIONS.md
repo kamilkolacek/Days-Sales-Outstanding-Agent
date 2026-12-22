@@ -42,12 +42,12 @@ claude
 **6. Approve it.** Open a normal terminal in the same folder, not Claude Code, and run:
 
 ```bash
-python3 -m dso_agent approve --by "Sam Rivera"
+python3 -m dso_agent approve --by "Kamil Kolacek"
 ```
 
 It shows the commentary and asks you to type the run ID. The dashboard then shows who approved it and when. Keep the code it prints with your records.
 
-The first time, add your own name to `APPROVERS` in [`dso_agent/config.py`](dso_agent/config.py). Sam Rivera is a demo name.
+Use a name listed in `APPROVERS` in [`dso_agent/config.py`](dso_agent/config.py). If you copied this repo, put your own name there first.
 
 **7. Check again just before you share it.** If anything changed after the approval, this cancels it and tells you what changed:
 
