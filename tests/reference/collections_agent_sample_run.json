@@ -1,0 +1,66 @@
+{
+  "source": "https://github.com/kamilkolacek/collections-agent/blob/main/examples/sample-run/analysis.json",
+  "source_commit": "3948adfcae3872d55e58e8cb269949a40a8c56ed",
+  "as_of": "2026-10-31",
+  "input_hashes": {
+    "customer_master.csv": "e778b807c176314d1f98072e9ac7733478b9cc2275064d9cf326d66a9c1afe6c",
+    "ar_aging.csv": "e83a5be2843e5953f2851111a72b648c4f0bf51dc581a72223ab22e447ad5148",
+    "payment_history.csv": "7ee9b612fdf44694de56e82e765a6947a61472021f1775953b2112933496aa90",
+    "disputes.csv": "c3965b3ea333c6b910dd1dede13eae9bb971ed2fea95a186d0e14a85dee7773f"
+  },
+  "portfolio": {
+    "total_ar": 2939942.04,
+    "current": 1284014.78,
+    "past_due": 1655927.26,
+    "pct_past_due": 0.5633,
+    "aging": {
+      "current": 1284014.78,
+      "1-30": 868699.46,
+      "31-60": 409052.59,
+      "61-90": 288018.53,
+      "90+": 90156.68
+    },
+    "sales_last_90d": 3558340.55,
+    "dso": 74.4,
+    "best_possible_dso": 32.5,
+    "average_days_delinquent": 41.9,
+    "dso_trend": [
+      {
+        "period_end": "2026-05-31",
+        "ar_balance": 2194099.29,
+        "sales_90d": 3561143.93,
+        "dso": 55.5
+      },
+      {
+        "period_end": "2026-06-30",
+        "ar_balance": 2130537.07,
+        "sales_90d": 3582935.45,
+        "dso": 53.5
+      },
+      {
+        "period_end": "2026-07-31",
+        "ar_balance": 2136276.47,
+        "sales_90d": 3574559.17,
+        "dso": 53.8
+      },
+      {
+        "period_end": "2026-08-31",
+        "ar_balance": 2388570.4,
+        "sales_90d": 3567724.04,
+        "dso": 60.3
+      },
+      {
+        "period_end": "2026-09-30",
+        "ar_balance": 2730484.02,
+        "sales_90d": 3558591.44,
+        "dso": 69.1
+      },
+      {
+        "period_end": "2026-10-31",
+        "ar_balance": 2939942.04,
+        "sales_90d": 3558340.55,
+        "dso": 74.4
+      }
+    ]
+  }
+}
