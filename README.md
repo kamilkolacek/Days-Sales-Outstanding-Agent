@@ -111,7 +111,7 @@ The checks can't judge whether a sentence is wise or true. That is the controlle
 
 The dashboard says "Not yet approved" until a person runs `approve`. The command shows the commentary, asks the person to type the run ID, and stamps the dashboard with their name and the time.
 
-- **Only listed people can approve.** They are in `APPROVERS` in [`dso_agent/config.py`](dso_agent/config.py). If you copy this repo, replace the name there with yours.
+- **Only listed people can approve.** They are in `APPROVERS` in [`dso_agent/config.py`](dso_agent/config.py). Sam Rivera is a made-up example. If you copy this repo, put your own name there.
 - **Claude can't approve.** The command needs a person at a terminal, and a guard hook blocks the known ways for Claude to run it or fake a terminal.
 - **Any change cancels it.** The approval is saved with a fingerprint of the numbers, the commentary and the dashboard. If one changes, `validate` or `status` cancels the approval and the stamp comes off.
 - **It leaves a record.** Each run has an `audit_log.jsonl`. Editing an earlier entry breaks the log, and the approval no longer counts.
