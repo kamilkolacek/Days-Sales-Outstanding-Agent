@@ -1,0 +1,973 @@
+{
+  "run_id": "2026-10-31_190932",
+  "as_of": "2026-10-31",
+  "generated_at": "2026-12-22T19:09:32+00:00",
+  "input_hashes": {
+    "customer_master.csv": "e778b807c176314d1f98072e9ac7733478b9cc2275064d9cf326d66a9c1afe6c",
+    "ar_aging.csv": "e83a5be2843e5953f2851111a72b648c4f0bf51dc581a72223ab22e447ad5148",
+    "payment_history.csv": "7ee9b612fdf44694de56e82e765a6947a61472021f1775953b2112933496aa90",
+    "disputes.csv": "c3965b3ea333c6b910dd1dede13eae9bb971ed2fea95a186d0e14a85dee7773f"
+  },
+  "policy_hash": "eb8ae40da6a61f4c91dff1f628d58d3e64c177b75e3aafa0b9926dea36f99392",
+  "policy": {
+    "BRIDGE_MONTHS_BACK": [
+      1,
+      5
+    ],
+    "BRIDGE_TOP_CUSTOMERS": 5,
+    "BUCKETS": [
+      [
+        "current",
+        null,
+        0
+      ],
+      [
+        "1-30",
+        1,
+        30
+      ],
+      [
+        "31-60",
+        31,
+        60
+      ],
+      [
+        "61-90",
+        61,
+        90
+      ],
+      [
+        "90+",
+        91,
+        null
+      ]
+    ],
+    "TOP_ACCOUNTS": 5,
+    "TREND_MONTHS": 6,
+    "WINDOW_DAYS": 90
+  },
+  "portfolio": {
+    "period_end": "2026-10-31",
+    "window_start": "2026-08-02",
+    "beginning_ar": 2402889.66,
+    "sales_90d": 3558340.55,
+    "total_ar": 2939942.04,
+    "current": 1284014.78,
+    "past_due": 1655927.26,
+    "pct_past_due": 0.5633,
+    "aging": {
+      "current": 1284014.78,
+      "1-30": 868699.46,
+      "31-60": 409052.59,
+      "61-90": 288018.53,
+      "90+": 90156.68
+    },
+    "dso": 74.4,
+    "best_possible_dso": 32.5,
+    "average_days_delinquent": 41.9,
+    "collected": 3021288.17,
+    "collectible": 4677215.43,
+    "collection_effectiveness_index": 64.6,
+    "customers": 20
+  },
+  "change_since_last_month": {
+    "since": "2026-09-30",
+    "dso": 5.3,
+    "best_possible_dso": 0.3,
+    "average_days_delinquent": 5.0,
+    "collection_effectiveness_index": -4.2
+  },
+  "trend": [
+    {
+      "period_end": "2026-05-31",
+      "window_start": "2026-03-02",
+      "beginning_ar": 2410782.13,
+      "sales_90d": 3561143.93,
+      "total_ar": 2194099.29,
+      "current": 1285408.37,
+      "past_due": 908690.92,
+      "pct_past_due": 0.4142,
+      "aging": {
+        "current": 1285408.37,
+        "1-30": 867216.94,
+        "31-60": 41473.98,
+        "61-90": 0.0,
+        "90+": 0.0
+      },
+      "dso": 55.5,
+      "best_possible_dso": 32.5,
+      "average_days_delinquent": 23.0,
+      "collected": 3777826.77,
+      "collectible": 4686517.69,
+      "collection_effectiveness_index": 80.6
+    },
+    {
+      "period_end": "2026-06-30",
+      "window_start": "2026-04-01",
+      "beginning_ar": 2420918.4,
+      "sales_90d": 3582935.45,
+      "total_ar": 2130537.07,
+      "current": 1223395.58,
+      "past_due": 907141.49,
+      "pct_past_due": 0.4258,
+      "aging": {
+        "current": 1223395.58,
+        "1-30": 866941.42,
+        "31-60": 40200.07,
+        "61-90": 0.0,
+        "90+": 0.0
+      },
+      "dso": 53.5,
+      "best_possible_dso": 30.7,
+      "average_days_delinquent": 22.8,
+      "collected": 3873316.78,
+      "collectible": 4780458.27,
+      "collection_effectiveness_index": 81.0
+    },
+    {
+      "period_end": "2026-07-31",
+      "window_start": "2026-05-02",
+      "beginning_ar": 2145918.9,
+      "sales_90d": 3574559.17,
+      "total_ar": 2136276.47,
+      "current": 1275632.07,
+      "past_due": 860644.4,
+      "pct_past_due": 0.4029,
+      "aging": {
+        "current": 1275632.07,
+        "1-30": 819921.4,
+        "31-60": 40723.0,
+        "61-90": 0.0,
+        "90+": 0.0
+      },
+      "dso": 53.8,
+      "best_possible_dso": 32.1,
+      "average_days_delinquent": 21.7,
+      "collected": 3584201.6,
+      "collectible": 4444846.0,
+      "collection_effectiveness_index": 80.6
+    },
+    {
+      "period_end": "2026-08-31",
+      "window_start": "2026-06-02",
+      "beginning_ar": 2382105.38,
+      "sales_90d": 3567724.04,
+      "total_ar": 2388570.4,
+      "current": 1266613.77,
+      "past_due": 1121956.63,
+      "pct_past_due": 0.4697,
+      "aging": {
+        "current": 1266613.77,
+        "1-30": 990503.5,
+        "31-60": 131453.13,
+        "61-90": 0.0,
+        "90+": 0.0
+      },
+      "dso": 60.3,
+      "best_possible_dso": 32.0,
+      "average_days_delinquent": 28.3,
+      "collected": 3561259.02,
+      "collectible": 4683215.65,
+      "collection_effectiveness_index": 76.0
+    },
+    {
+      "period_end": "2026-09-30",
+      "window_start": "2026-07-02",
+      "beginning_ar": 2382126.74,
+      "sales_90d": 3558591.44,
+      "total_ar": 2730484.02,
+      "current": 1274325.19,
+      "past_due": 1456158.83,
+      "pct_past_due": 0.5333,
+      "aging": {
+        "current": 1274325.19,
+        "1-30": 856451.47,
+        "31-60": 510450.68,
+        "61-90": 89256.68,
+        "90+": 0.0
+      },
+      "dso": 69.1,
+      "best_possible_dso": 32.2,
+      "average_days_delinquent": 36.9,
+      "collected": 3210234.16,
+      "collectible": 4666392.99,
+      "collection_effectiveness_index": 68.8
+    },
+    {
+      "period_end": "2026-10-31",
+      "window_start": "2026-08-02",
+      "beginning_ar": 2402889.66,
+      "sales_90d": 3558340.55,
+      "total_ar": 2939942.04,
+      "current": 1284014.78,
+      "past_due": 1655927.26,
+      "pct_past_due": 0.5633,
+      "aging": {
+        "current": 1284014.78,
+        "1-30": 868699.46,
+        "31-60": 409052.59,
+        "61-90": 288018.53,
+        "90+": 90156.68
+      },
+      "dso": 74.4,
+      "best_possible_dso": 32.5,
+      "average_days_delinquent": 41.9,
+      "collected": 3021288.17,
+      "collectible": 4677215.43,
+      "collection_effectiveness_index": 64.6
+    }
+  ],
+  "bridges": [
+    {
+      "period_start": "2026-09-30",
+      "period_end": "2026-10-31",
+      "opening_sales": 3558591.44,
+      "closing_sales": 3558340.55,
+      "opening_ar": 2730484.02,
+      "closing_ar": 2939942.04,
+      "opening_dso": 69.06,
+      "closing_dso": 74.36,
+      "change": 5.3,
+      "sales_volume": 0.0,
+      "customer_ar": 5.3,
+      "rounding": 0.01,
+      "customers": [
+        {
+          "customer_id": "C-1018",
+          "customer_name": "Horizon Sports Network",
+          "opening_ar": 499708.97,
+          "closing_ar": 642611.94,
+          "ar_change": 142902.97,
+          "days": 3.61,
+          "days_past_due_ar": 3.47,
+          "days_not_yet_due_ar": 0.14
+        },
+        {
+          "customer_id": "C-1008",
+          "customer_name": "Atlas Education Network",
+          "opening_ar": 55493.96,
+          "closing_ar": 83237.18,
+          "ar_change": 27743.22,
+          "days": 0.7,
+          "days_past_due_ar": 0.72,
+          "days_not_yet_due_ar": -0.02
+        },
+        {
+          "customer_id": "C-1005",
+          "customer_name": "Polaris Fitness Studios",
+          "opening_ar": 37660.62,
+          "closing_ar": 47677.97,
+          "ar_change": 10017.35,
+          "days": 0.25,
+          "days_past_due_ar": 0.23,
+          "days_not_yet_due_ar": 0.02
+        },
+        {
+          "customer_id": "C-1006",
+          "customer_name": "Summit Airlines Inflight",
+          "opening_ar": 230659.01,
+          "closing_ar": 239854.24,
+          "ar_change": 9195.23,
+          "days": 0.23,
+          "days_past_due_ar": 0.0,
+          "days_not_yet_due_ar": 0.23
+        },
+        {
+          "customer_id": "C-1011",
+          "customer_name": "Quantum Telecom",
+          "opening_ar": 596547.79,
+          "closing_ar": 604677.42,
+          "ar_change": 8129.63,
+          "days": 0.21,
+          "days_past_due_ar": -0.1,
+          "days_not_yet_due_ar": 0.31
+        },
+        {
+          "customer_id": "C-1015",
+          "customer_name": "Sterling Cruise Lines",
+          "opening_ar": 186002.57,
+          "closing_ar": 192748.94,
+          "ar_change": 6746.37,
+          "days": 0.17,
+          "days_past_due_ar": 0.03,
+          "days_not_yet_due_ar": 0.14
+        },
+        {
+          "customer_id": "C-1007",
+          "customer_name": "Redwood Sports Bars",
+          "opening_ar": 18886.25,
+          "closing_ar": 24881.42,
+          "ar_change": 5995.17,
+          "days": 0.15,
+          "days_past_due_ar": 0.16,
+          "days_not_yet_due_ar": 0.0
+        },
+        {
+          "customer_id": "C-1014",
+          "customer_name": "Ironwood Gyms",
+          "opening_ar": 10827.11,
+          "closing_ar": 16590.4,
+          "ar_change": 5763.29,
+          "days": 0.15,
+          "days_past_due_ar": 0.14,
+          "days_not_yet_due_ar": 0.01
+        },
+        {
+          "customer_id": "C-1020",
+          "customer_name": "Evergreen Transit Ads",
+          "opening_ar": 17999.61,
+          "closing_ar": 18974.07,
+          "ar_change": 974.46,
+          "days": 0.02,
+          "days_past_due_ar": 0.0,
+          "days_not_yet_due_ar": 0.02
+        },
+        {
+          "customer_id": "C-1013",
+          "customer_name": "Orchid Wellness Apps",
+          "opening_ar": 2700.0,
+          "closing_ar": 3600.0,
+          "ar_change": 900.0,
+          "days": 0.02,
+          "days_past_due_ar": 0.02,
+          "days_not_yet_due_ar": 0.0
+        },
+        {
+          "customer_id": "C-1002",
+          "customer_name": "Harbor Hotels Group",
+          "opening_ar": 60598.22,
+          "closing_ar": 61326.28,
+          "ar_change": 728.06,
+          "days": 0.02,
+          "days_past_due_ar": -0.05,
+          "days_not_yet_due_ar": 0.07
+        },
+        {
+          "customer_id": "C-1004",
+          "customer_name": "Cedar Valley Cable",
+          "opening_ar": 127638.81,
+          "closing_ar": 128047.51,
+          "ar_change": 408.7,
+          "days": 0.01,
+          "days_past_due_ar": 0.07,
+          "days_not_yet_due_ar": -0.06
+        },
+        {
+          "customer_id": "C-1010",
+          "customer_name": "Meridian Retail Displays",
+          "opening_ar": 9331.56,
+          "closing_ar": 9389.31,
+          "ar_change": 57.75,
+          "days": 0.0,
+          "days_past_due_ar": 0.01,
+          "days_not_yet_due_ar": 0.0
+        },
+        {
+          "customer_id": "C-1017",
+          "customer_name": "Pinecrest Senior Living",
+          "opening_ar": 7744.12,
+          "closing_ar": 7788.24,
+          "ar_change": 44.12,
+          "days": 0.0,
+          "days_past_due_ar": 0.0,
+          "days_not_yet_due_ar": 0.0
+        },
+        {
+          "customer_id": "C-1016",
+          "customer_name": "Vantage Car Rentals",
+          "opening_ar": 21827.25,
+          "closing_ar": 21832.08,
+          "ar_change": 4.83,
+          "days": 0.0,
+          "days_past_due_ar": 0.0,
+          "days_not_yet_due_ar": 0.0
+        },
+        {
+          "customer_id": "C-1019",
+          "customer_name": "Golden Gate Podcasts",
+          "opening_ar": 2389.79,
+          "closing_ar": 2327.77,
+          "ar_change": -62.02,
+          "days": 0.0,
+          "days_past_due_ar": 0.0,
+          "days_not_yet_due_ar": 0.0
+        },
+        {
+          "customer_id": "C-1012",
+          "customer_name": "Lakeside Cinemas",
+          "opening_ar": 46027.8,
+          "closing_ar": 45962.87,
+          "ar_change": -64.93,
+          "days": 0.0,
+          "days_past_due_ar": 0.03,
+          "days_not_yet_due_ar": -0.03
+        },
+        {
+          "customer_id": "C-1003",
+          "customer_name": "Northwind Media Partners",
+          "opening_ar": 551279.61,
+          "closing_ar": 550371.64,
+          "ar_change": -907.97,
+          "days": -0.02,
+          "days_past_due_ar": 0.32,
+          "days_not_yet_due_ar": -0.34
+        },
+        {
+          "customer_id": "C-1001",
+          "customer_name": "Brightline Ad Agency",
+          "opening_ar": 154658.53,
+          "closing_ar": 153566.51,
+          "ar_change": -1092.02,
+          "days": -0.03,
+          "days_past_due_ar": 0.0,
+          "days_not_yet_due_ar": -0.03
+        },
+        {
+          "customer_id": "C-1009",
+          "customer_name": "Blue Fjord Distribution",
+          "opening_ar": 92502.44,
+          "closing_ar": 84476.25,
+          "ar_change": -8026.19,
+          "days": -0.2,
+          "days_past_due_ar": 0.0,
+          "days_not_yet_due_ar": -0.2
+        }
+      ],
+      "steps": [
+        {
+          "label": "Sales volume",
+          "days": 0.0,
+          "from": 0.0,
+          "to": 0.0
+        },
+        {
+          "label": "Horizon Sports Network",
+          "days": 3.61,
+          "days_past_due_ar": 3.47,
+          "days_not_yet_due_ar": 0.14,
+          "from": 0.0,
+          "to": 3.61
+        },
+        {
+          "label": "Atlas Education Network",
+          "days": 0.7,
+          "days_past_due_ar": 0.72,
+          "days_not_yet_due_ar": -0.02,
+          "from": 3.61,
+          "to": 4.31
+        },
+        {
+          "label": "Polaris Fitness Studios",
+          "days": 0.25,
+          "days_past_due_ar": 0.23,
+          "days_not_yet_due_ar": 0.02,
+          "from": 4.31,
+          "to": 4.56
+        },
+        {
+          "label": "Summit Airlines Inflight",
+          "days": 0.23,
+          "days_past_due_ar": 0.0,
+          "days_not_yet_due_ar": 0.23,
+          "from": 4.56,
+          "to": 4.79
+        },
+        {
+          "label": "Quantum Telecom",
+          "days": 0.21,
+          "days_past_due_ar": -0.1,
+          "days_not_yet_due_ar": 0.31,
+          "from": 4.79,
+          "to": 5.0
+        },
+        {
+          "label": "Other 15 customers",
+          "days": 0.3,
+          "from": 5.0,
+          "to": 5.3
+        }
+      ],
+      "undated_payments": {
+        "invoice_ids": [
+          "INV-1018-202606"
+        ],
+        "amount": 60000.0,
+        "opening_dso_if_received_later": 70.57,
+        "change_if_received_later": 3.79,
+        "customers": [
+          {
+            "customer_id": "C-1018",
+            "days": 3.61,
+            "days_if_received_later": 2.1
+          }
+        ]
+      }
+    },
+    {
+      "period_start": "2026-05-31",
+      "period_end": "2026-10-31",
+      "opening_sales": 3561143.93,
+      "closing_sales": 3558340.55,
+      "opening_ar": 2194099.29,
+      "closing_ar": 2939942.04,
+      "opening_dso": 55.45,
+      "closing_dso": 74.36,
+      "change": 18.91,
+      "sales_volume": 0.04,
+      "customer_ar": 18.86,
+      "rounding": 0.02,
+      "customers": [
+        {
+          "customer_id": "C-1018",
+          "customer_name": "Horizon Sports Network",
+          "opening_ar": 282362.34,
+          "closing_ar": 642611.94,
+          "ar_change": 360249.6,
+          "days": 9.11,
+          "days_past_due_ar": 9.11,
+          "days_not_yet_due_ar": 0.0
+        },
+        {
+          "customer_id": "C-1003",
+          "customer_name": "Northwind Media Partners",
+          "opening_ar": 373180.62,
+          "closing_ar": 550371.64,
+          "ar_change": 177191.02,
+          "days": 4.48,
+          "days_past_due_ar": 4.65,
+          "days_not_yet_due_ar": -0.17
+        },
+        {
+          "customer_id": "C-1006",
+          "customer_name": "Summit Airlines Inflight",
+          "opening_ar": 126026.31,
+          "closing_ar": 239854.24,
+          "ar_change": 113827.93,
+          "days": 2.88,
+          "days_past_due_ar": 2.89,
+          "days_not_yet_due_ar": -0.01
+        },
+        {
+          "customer_id": "C-1005",
+          "customer_name": "Polaris Fitness Studios",
+          "opening_ar": 19616.81,
+          "closing_ar": 47677.97,
+          "ar_change": 28061.16,
+          "days": 0.71,
+          "days_past_due_ar": 0.7,
+          "days_not_yet_due_ar": 0.01
+        },
+        {
+          "customer_id": "C-1008",
+          "customer_name": "Atlas Education Network",
+          "opening_ar": 56699.6,
+          "closing_ar": 83237.18,
+          "ar_change": 26537.58,
+          "days": 0.67,
+          "days_past_due_ar": 0.68,
+          "days_not_yet_due_ar": -0.01
+        },
+        {
+          "customer_id": "C-1012",
+          "customer_name": "Lakeside Cinemas",
+          "opening_ar": 31220.85,
+          "closing_ar": 45962.87,
+          "ar_change": 14742.02,
+          "days": 0.37,
+          "days_past_due_ar": 0.4,
+          "days_not_yet_due_ar": -0.03
+        },
+        {
+          "customer_id": "C-1007",
+          "customer_name": "Redwood Sports Bars",
+          "opening_ar": 12935.41,
+          "closing_ar": 24881.42,
+          "ar_change": 11946.01,
+          "days": 0.3,
+          "days_past_due_ar": 0.31,
+          "days_not_yet_due_ar": -0.01
+        },
+        {
+          "customer_id": "C-1014",
+          "customer_name": "Ironwood Gyms",
+          "opening_ar": 5219.66,
+          "closing_ar": 16590.4,
+          "ar_change": 11370.74,
+          "days": 0.29,
+          "days_past_due_ar": 0.27,
+          "days_not_yet_due_ar": 0.01
+        },
+        {
+          "customer_id": "C-1004",
+          "customer_name": "Cedar Valley Cable",
+          "opening_ar": 122397.05,
+          "closing_ar": 128047.51,
+          "ar_change": 5650.46,
+          "days": 0.14,
+          "days_past_due_ar": 0.11,
+          "days_not_yet_due_ar": 0.03
+        },
+        {
+          "customer_id": "C-1010",
+          "customer_name": "Meridian Retail Displays",
+          "opening_ar": 4637.4,
+          "closing_ar": 9389.31,
+          "ar_change": 4751.91,
+          "days": 0.12,
+          "days_past_due_ar": 0.12,
+          "days_not_yet_due_ar": 0.0
+        },
+        {
+          "customer_id": "C-1013",
+          "customer_name": "Orchid Wellness Apps",
+          "opening_ar": 900.0,
+          "closing_ar": 3600.0,
+          "ar_change": 2700.0,
+          "days": 0.07,
+          "days_past_due_ar": 0.07,
+          "days_not_yet_due_ar": 0.0
+        },
+        {
+          "customer_id": "C-1002",
+          "customer_name": "Harbor Hotels Group",
+          "opening_ar": 59037.49,
+          "closing_ar": 61326.28,
+          "ar_change": 2288.79,
+          "days": 0.06,
+          "days_past_due_ar": -0.01,
+          "days_not_yet_due_ar": 0.07
+        },
+        {
+          "customer_id": "C-1015",
+          "customer_name": "Sterling Cruise Lines",
+          "opening_ar": 190692.85,
+          "closing_ar": 192748.94,
+          "ar_change": 2056.09,
+          "days": 0.05,
+          "days_past_due_ar": -0.14,
+          "days_not_yet_due_ar": 0.2
+        },
+        {
+          "customer_id": "C-1001",
+          "customer_name": "Brightline Ad Agency",
+          "opening_ar": 151836.34,
+          "closing_ar": 153566.51,
+          "ar_change": 1730.17,
+          "days": 0.04,
+          "days_past_due_ar": 0.0,
+          "days_not_yet_due_ar": 0.04
+        },
+        {
+          "customer_id": "C-1020",
+          "customer_name": "Evergreen Transit Ads",
+          "opening_ar": 18389.15,
+          "closing_ar": 18974.07,
+          "ar_change": 584.92,
+          "days": 0.01,
+          "days_past_due_ar": 0.0,
+          "days_not_yet_due_ar": 0.01
+        },
+        {
+          "customer_id": "C-1016",
+          "customer_name": "Vantage Car Rentals",
+          "opening_ar": 21554.24,
+          "closing_ar": 21832.08,
+          "ar_change": 277.84,
+          "days": 0.01,
+          "days_past_due_ar": 0.0,
+          "days_not_yet_due_ar": 0.01
+        },
+        {
+          "customer_id": "C-1019",
+          "customer_name": "Golden Gate Podcasts",
+          "opening_ar": 2298.5,
+          "closing_ar": 2327.77,
+          "ar_change": 29.27,
+          "days": 0.0,
+          "days_past_due_ar": 0.0,
+          "days_not_yet_due_ar": 0.0
+        },
+        {
+          "customer_id": "C-1017",
+          "customer_name": "Pinecrest Senior Living",
+          "opening_ar": 8067.71,
+          "closing_ar": 7788.24,
+          "ar_change": -279.47,
+          "days": -0.01,
+          "days_past_due_ar": 0.0,
+          "days_not_yet_due_ar": 0.0
+        },
+        {
+          "customer_id": "C-1009",
+          "customer_name": "Blue Fjord Distribution",
+          "opening_ar": 87605.35,
+          "closing_ar": 84476.25,
+          "ar_change": -3129.1,
+          "days": -0.08,
+          "days_past_due_ar": 0.0,
+          "days_not_yet_due_ar": -0.08
+        },
+        {
+          "customer_id": "C-1011",
+          "customer_name": "Quantum Telecom",
+          "opening_ar": 619421.61,
+          "closing_ar": 604677.42,
+          "ar_change": -14744.19,
+          "days": -0.37,
+          "days_past_due_ar": -0.27,
+          "days_not_yet_due_ar": -0.1
+        }
+      ],
+      "steps": [
+        {
+          "label": "Sales volume",
+          "days": 0.04,
+          "from": 0.0,
+          "to": 0.04
+        },
+        {
+          "label": "Horizon Sports Network",
+          "days": 9.11,
+          "days_past_due_ar": 9.11,
+          "days_not_yet_due_ar": 0.0,
+          "from": 0.04,
+          "to": 9.15
+        },
+        {
+          "label": "Northwind Media Partners",
+          "days": 4.48,
+          "days_past_due_ar": 4.65,
+          "days_not_yet_due_ar": -0.17,
+          "from": 9.15,
+          "to": 13.63
+        },
+        {
+          "label": "Summit Airlines Inflight",
+          "days": 2.88,
+          "days_past_due_ar": 2.89,
+          "days_not_yet_due_ar": -0.01,
+          "from": 13.63,
+          "to": 16.51
+        },
+        {
+          "label": "Polaris Fitness Studios",
+          "days": 0.71,
+          "days_past_due_ar": 0.7,
+          "days_not_yet_due_ar": 0.01,
+          "from": 16.51,
+          "to": 17.22
+        },
+        {
+          "label": "Atlas Education Network",
+          "days": 0.67,
+          "days_past_due_ar": 0.68,
+          "days_not_yet_due_ar": -0.01,
+          "from": 17.22,
+          "to": 17.89
+        },
+        {
+          "label": "Other 15 customers",
+          "days": 1.02,
+          "from": 17.89,
+          "to": 18.91
+        }
+      ],
+      "undated_payments": null
+    }
+  ],
+  "past_due_accounts": [
+    {
+      "customer_id": "C-1018",
+      "customer_name": "Horizon Sports Network",
+      "account_owner": "Marcus Lee",
+      "past_due": 499708.97,
+      "dso_days": 12.64,
+      "oldest_days_past_due": 107,
+      "past_due_in_dispute": 0,
+      "disputes": [],
+      "dso_change_since_last_month": 3.61
+    },
+    {
+      "customer_id": "C-1003",
+      "customer_name": "Northwind Media Partners",
+      "account_owner": "Priya Shah",
+      "past_due": 371386.77,
+      "dso_days": 9.39,
+      "oldest_days_past_due": 37,
+      "past_due_in_dispute": 0,
+      "disputes": [],
+      "dso_change_since_last_month": -0.02
+    },
+    {
+      "customer_id": "C-1011",
+      "customer_name": "Quantum Telecom",
+      "account_owner": "Marcus Lee",
+      "past_due": 296268.67,
+      "dso_days": 7.49,
+      "oldest_days_past_due": 1,
+      "past_due_in_dispute": 0,
+      "disputes": [],
+      "dso_change_since_last_month": 0.21
+    },
+    {
+      "customer_id": "C-1006",
+      "customer_name": "Summit Airlines Inflight",
+      "account_owner": "Marcus Lee",
+      "past_due": 114410.9,
+      "dso_days": 2.89,
+      "oldest_days_past_due": 77,
+      "past_due_in_dispute": 114410.9,
+      "disputes": [
+        {
+          "dispute_id": "DSP-001",
+          "invoice_id": "INV-1006-202607",
+          "reason": "Pricing - invoice billed at list rate, contract rate is 15% lower",
+          "disputed_amount": 18000.0
+        }
+      ],
+      "dso_change_since_last_month": 0.23
+    },
+    {
+      "customer_id": "C-1015",
+      "customer_name": "Sterling Cruise Lines",
+      "account_owner": "Priya Shah",
+      "past_due": 93660.98,
+      "dso_days": 2.37,
+      "oldest_days_past_due": 4,
+      "past_due_in_dispute": 0,
+      "disputes": [],
+      "dso_change_since_last_month": 0.17
+    },
+    {
+      "customer_id": "C-1004",
+      "customer_name": "Cedar Valley Cable",
+      "account_owner": "Dana Ortiz",
+      "past_due": 85999.5,
+      "dso_days": 2.18,
+      "oldest_days_past_due": 37,
+      "past_due_in_dispute": 0,
+      "disputes": [],
+      "dso_change_since_last_month": 0.01
+    },
+    {
+      "customer_id": "C-1008",
+      "customer_name": "Atlas Education Network",
+      "account_owner": "Dana Ortiz",
+      "past_due": 55493.96,
+      "dso_days": 1.4,
+      "oldest_days_past_due": 50,
+      "past_due_in_dispute": 28534.18,
+      "disputes": [
+        {
+          "dispute_id": "DSP-002",
+          "invoice_id": "INV-1008-202609",
+          "reason": "Service credit - 3-day platform outage in September not credited",
+          "disputed_amount": 8400.0
+        }
+      ],
+      "dso_change_since_last_month": 0.7
+    },
+    {
+      "customer_id": "C-1005",
+      "customer_name": "Polaris Fitness Studios",
+      "account_owner": "Tom Becker",
+      "past_due": 37660.62,
+      "dso_days": 0.95,
+      "oldest_days_past_due": 108,
+      "past_due_in_dispute": 0,
+      "disputes": [],
+      "dso_change_since_last_month": 0.25
+    },
+    {
+      "customer_id": "C-1012",
+      "customer_name": "Lakeside Cinemas",
+      "account_owner": "Dana Ortiz",
+      "past_due": 30900.96,
+      "dso_days": 0.78,
+      "oldest_days_past_due": 75,
+      "past_due_in_dispute": 0,
+      "disputes": [],
+      "dso_change_since_last_month": 0.0
+    },
+    {
+      "customer_id": "C-1002",
+      "customer_name": "Harbor Hotels Group",
+      "account_owner": "Marcus Lee",
+      "past_due": 29310.47,
+      "dso_days": 0.74,
+      "oldest_days_past_due": 9,
+      "past_due_in_dispute": 0,
+      "disputes": [],
+      "dso_change_since_last_month": 0.02
+    },
+    {
+      "customer_id": "C-1007",
+      "customer_name": "Redwood Sports Bars",
+      "account_owner": "Tom Becker",
+      "past_due": 18886.25,
+      "dso_days": 0.48,
+      "oldest_days_past_due": 73,
+      "past_due_in_dispute": 0,
+      "disputes": [],
+      "dso_change_since_last_month": 0.15
+    },
+    {
+      "customer_id": "C-1014",
+      "customer_name": "Ironwood Gyms",
+      "account_owner": "Tom Becker",
+      "past_due": 10827.11,
+      "dso_days": 0.27,
+      "oldest_days_past_due": 56,
+      "past_due_in_dispute": 10827.11,
+      "disputes": [
+        {
+          "dispute_id": "DSP-003",
+          "invoice_id": "INV-1014-202608",
+          "reason": "Service outage - streaming down at 4 locations for 2 weeks",
+          "disputed_amount": 5453.66
+        },
+        {
+          "dispute_id": "DSP-004",
+          "invoice_id": "INV-1014-202609",
+          "reason": "Service outage - streaming down at 4 locations for 2 weeks",
+          "disputed_amount": 5373.45
+        }
+      ],
+      "dso_change_since_last_month": 0.15
+    },
+    {
+      "customer_id": "C-1010",
+      "customer_name": "Meridian Retail Displays",
+      "account_owner": "Tom Becker",
+      "past_due": 4786.63,
+      "dso_days": 0.12,
+      "oldest_days_past_due": 23,
+      "past_due_in_dispute": 0,
+      "disputes": [],
+      "dso_change_since_last_month": 0.0
+    },
+    {
+      "customer_id": "C-1017",
+      "customer_name": "Pinecrest Senior Living",
+      "account_owner": "Dana Ortiz",
+      "past_due": 3925.47,
+      "dso_days": 0.1,
+      "oldest_days_past_due": 3,
+      "past_due_in_dispute": 0,
+      "disputes": [],
+      "dso_change_since_last_month": 0.0
+    },
+    {
+      "customer_id": "C-1013",
+      "customer_name": "Orchid Wellness Apps",
+      "account_owner": "Tom Becker",
+      "past_due": 2700.0,
+      "dso_days": 0.07,
+      "oldest_days_past_due": 91,
+      "past_due_in_dispute": 0,
+      "disputes": [],
+      "dso_change_since_last_month": 0.02
+    }
+  ],
+  "top_accounts_share": 0.8306
+}

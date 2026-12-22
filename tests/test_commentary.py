@@ -151,8 +151,9 @@ class TestCommandLine(unittest.TestCase):
 
     def test_agent_settings_protect_the_data_and_results(self):
         deny = json.loads((ROOT / ".claude/settings.json").read_text())["permissions"]["deny"]
+        # An Edit rule covers every file-editing tool. Claude Code ignores Write rules and warns.
+        self.assertFalse([r for r in deny if r.startswith("Write(")])
         for path in ("data/**", "output/runs/**/analysis.json", "output/runs/**/commentary.md"):
-            self.assertIn(f"Write({path})", deny)
             self.assertIn(f"Edit({path})", deny)
 
 
