@@ -1,16 +1,17 @@
 {
-  "run_id": "2026-10-31_192216",
+  "run_id": "2026-10-31_192953",
   "as_of": "2026-10-31",
-  "generated_at": "2026-12-22T19:22:16+00:00",
+  "generated_at": "2026-12-22T19:29:53+00:00",
   "input_hashes": {
     "customer_master.csv": "e778b807c176314d1f98072e9ac7733478b9cc2275064d9cf326d66a9c1afe6c",
     "ar_aging.csv": "e83a5be2843e5953f2851111a72b648c4f0bf51dc581a72223ab22e447ad5148",
     "payment_history.csv": "7ee9b612fdf44694de56e82e765a6947a61472021f1775953b2112933496aa90",
     "disputes.csv": "c3965b3ea333c6b910dd1dede13eae9bb971ed2fea95a186d0e14a85dee7773f"
   },
-  "policy_hash": "a12007b948f9905c37b23c0bc90c14f36ea5ab97fc49f3be2bde2e430aa72637",
+  "policy_hash": "f86aa21f1f5dbbd1b0982fc02797f083a5c8a1fa9f2379d05a0b6fff76d6352b",
   "policy": {
     "APPROVERS": {
+      "Kamil Kolacek": "controller",
       "Sam Rivera": "controller"
     },
     "BRIDGE_MONTHS_BACK": [

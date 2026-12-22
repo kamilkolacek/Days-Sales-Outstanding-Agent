@@ -29,7 +29,8 @@ TOP_ACCOUNTS = 5
 
 # --- Approval -------------------------------------------------------------------------
 # Only these people may approve a run (name -> role). Editing this list changes the
-# policy_hash saved with every run. Sam Rivera is a demo name: replace it with yours.
+# policy_hash saved with every run. Sam Rivera is a made-up example.
 APPROVERS = {
+    "Kamil Kolacek": "controller",
     "Sam Rivera": "controller",
 }
