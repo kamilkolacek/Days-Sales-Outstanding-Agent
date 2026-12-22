@@ -1,6 +1,6 @@
 """Command-line entry point:  python3 -m dso_agent <command>
 
-  analyze    Calculate the metrics and write a new run folder
+  analyze    Calculate the metrics and the DSO change bridge, and write a new run folder
 """
 from __future__ import annotations
 
@@ -20,6 +20,25 @@ def _fmt(x: float) -> str:
 
 def _show(x: float | None, suffix: str = "") -> str:
     return "n/a" if x is None else f"{x}{suffix}"
+
+
+def _print_bridge(b: dict, show: int = 5) -> None:
+    print(f"\n  Why DSO moved, {b['period_start']} to {b['period_end']}")
+    print(f"    {'Opening DSO':<30} {b['opening_dso']:>7.2f}")
+    print(f"    {'Sales volume':<30} {b['sales_volume']:>+7.2f}")
+    top = sorted(b["customers"], key=lambda c: -abs(c["days"]))[:show]
+    for c in sorted(top, key=lambda c: -c["days"]):
+        print(f"    {c['customer_name'][:30]:<30} {c['days']:>+7.2f}   "
+              f"(past due {c['days_past_due_ar']:+.2f}, not yet due {c['days_not_yet_due_ar']:+.2f})")
+    rest = b["change"] - b["sales_volume"] - sum(c["days"] for c in top)
+    label = f"Other {len(b['customers']) - len(top)} customers"
+    print(f"    {label:<30} {rest:>+7.2f}")
+    print(f"    {'Closing DSO':<30} {b['closing_dso']:>7.2f}   (change {b['change']:+.2f})")
+    u = b["undated_payments"]
+    if u:
+        print(f"    Note: {_fmt(u['amount'])} of partial payments have no date. If they arrived after "
+              f"{b['period_start']},\n    the change is {u['change_if_received_later']:+.2f} days, "
+              f"not {b['change']:+.2f}.")
 
 
 def cmd_analyze(a) -> None:
@@ -47,6 +66,8 @@ def cmd_analyze(a) -> None:
         print(f"  {t['period_end']}  {_fmt(t['total_ar']):>10}  {_show(t['dso']):>6} "
               f"{_show(t['best_possible_dso']):>6} {_show(t['average_days_delinquent']):>6} "
               f"{_show(t['collection_effectiveness_index'], '%'):>6}")
+    for b in res["bridges"]:
+        _print_bridge(b)
 
 
 def main() -> None:

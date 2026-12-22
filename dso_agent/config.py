@@ -16,3 +16,8 @@ BUCKETS = [
 # the headline numbers describe the same 90 days. Matches collections-agent.
 WINDOW_DAYS = 90
 TREND_MONTHS = 6
+
+# --- DSO change bridge ------------------------------------------------------------
+# Compare the as-of date with the month-end this many months earlier.
+# 1 = what changed since last month; 5 = the whole six-month trend.
+BRIDGE_MONTHS_BACK = [1, 5]

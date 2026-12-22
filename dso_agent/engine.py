@@ -8,7 +8,7 @@ import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import calc, config as C
+from . import bridge, calc, config as C
 from .data import Dataset
 
 
@@ -19,6 +19,9 @@ def policy_hash() -> str:
 
 def analyze(ds: Dataset, run_id: str) -> dict:
     trend = [calc.metrics_at(ds.invoices, d) for d in calc.month_ends(ds.as_of, C.TREND_MONTHS)]
+    names = {cid: c["customer_name"] for cid, c in ds.customers.items()}
+    bridges = [bridge.build(ds.invoices, calc.month_ends(ds.as_of, n + 1)[0], ds.as_of, names)
+               for n in C.BRIDGE_MONTHS_BACK]
     return {
         "run_id": run_id,
         "as_of": ds.as_of.isoformat(),
@@ -28,4 +31,5 @@ def analyze(ds: Dataset, run_id: str) -> dict:
         "policy": {k: getattr(C, k) for k in dir(C) if k.isupper()},
         "portfolio": {**trend[-1], "customers": len(ds.customers)},
         "trend": trend,
+        "bridges": [b for b in bridges if b],
     }

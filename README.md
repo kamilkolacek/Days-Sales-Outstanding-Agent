@@ -4,7 +4,7 @@
 
 Part of an order-to-cash (O2C) agent series with [collections-agent](https://github.com/kamilkolacek/collections-agent). All data is synthetic, for the fictional **Lumina Streaming Co.**
 
-> **In progress.** Working today: the metrics. Still to come: the DSO change bridge, dashboard, commentary and sample run.
+> **In progress.** Working today: the metrics and the DSO change bridge. Still to come: the dashboard, commentary and sample run.
 
 ## Try it
 
@@ -26,6 +26,17 @@ python3 -m unittest discover tests -v      # run the tests
 
 DSO, Best Possible DSO and ADD use the same formulas and data as collections-agent, and a test checks that they match its published sample run.
 
-**Known limitation:** the aging file has no date for partial payments, so they are treated as received before every date in the trend. One invoice is affected (INV-1018-202606, $60,000 paid), which can understate past AR balances by up to that amount.
+## The DSO change bridge
+
+The bridge explains the change in DSO between two dates, in days. It runs twice: against last month-end, and against the start of the six-month trend.
+
+| Part | How it is calculated |
+|---|---|
+| **Sales volume** | Opening AR ÷ closing sales × 90, minus opening AR ÷ opening sales × 90 |
+| **Each customer's AR** | (Closing balance − opening balance) ÷ closing sales × 90, split into past-due AR and AR not due yet |
+
+The parts add up to the total change exactly, and tests check this for every pair of months in the trend. Sales volume is measured first, which is a convention: measuring it second would move a small amount between the two parts.
+
+**Known limitation:** the aging file has no date for partial payments, so they are treated as received before every date in the trend. One invoice is affected (INV-1018-202606, $60,000 paid), which can understate past AR balances by up to that amount. The bridge also reports what the change would be if the payment had arrived after the opening date.
 
 MIT License
