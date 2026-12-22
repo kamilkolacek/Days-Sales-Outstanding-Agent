@@ -21,3 +21,8 @@ TREND_MONTHS = 6
 # Compare the as-of date with the month-end this many months earlier.
 # 1 = what changed since last month; 5 = the whole six-month trend.
 BRIDGE_MONTHS_BACK = [1, 5]
+BRIDGE_TOP_CUSTOMERS = 5        # customers named in the bridge; the rest are grouped
+
+# --- Accounts to act on -------------------------------------------------------------
+# Ranked by past-due balance. This is not a risk score: collections-agent owns that.
+TOP_ACCOUNTS = 5

@@ -1,6 +1,7 @@
 """Command-line entry point:  python3 -m dso_agent <command>
 
-  analyze    Calculate the metrics and the DSO change bridge, and write a new run folder
+  analyze    Calculate the metrics and the DSO change bridge, and write a new
+             run folder with analysis.json and dashboard.html
 """
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from . import engine
+from . import dashboard, engine
 from .data import DataError, load
 
 
@@ -22,17 +23,13 @@ def _show(x: float | None, suffix: str = "") -> str:
     return "n/a" if x is None else f"{x}{suffix}"
 
 
-def _print_bridge(b: dict, show: int = 5) -> None:
+def _print_bridge(b: dict) -> None:
     print(f"\n  Why DSO moved, {b['period_start']} to {b['period_end']}")
     print(f"    {'Opening DSO':<30} {b['opening_dso']:>7.2f}")
-    print(f"    {'Sales volume':<30} {b['sales_volume']:>+7.2f}")
-    top = sorted(b["customers"], key=lambda c: -abs(c["days"]))[:show]
-    for c in sorted(top, key=lambda c: -c["days"]):
-        print(f"    {c['customer_name'][:30]:<30} {c['days']:>+7.2f}   "
-              f"(past due {c['days_past_due_ar']:+.2f}, not yet due {c['days_not_yet_due_ar']:+.2f})")
-    rest = b["change"] - b["sales_volume"] - sum(c["days"] for c in top)
-    label = f"Other {len(b['customers']) - len(top)} customers"
-    print(f"    {label:<30} {rest:>+7.2f}")
+    for r in b["steps"]:
+        split = (f"   (past due {r['days_past_due_ar']:+.2f}, not yet due {r['days_not_yet_due_ar']:+.2f})"
+                 if "days_past_due_ar" in r else "")
+        print(f"    {r['label'][:30]:<30} {r['days']:>+7.2f}{split}")
     print(f"    {'Closing DSO':<30} {b['closing_dso']:>7.2f}   (change {b['change']:+.2f})")
     u = b["undated_payments"]
     if u:
@@ -52,6 +49,7 @@ def cmd_analyze(a) -> None:
     run_dir.mkdir(parents=True, exist_ok=True)
     res = engine.analyze(ds, run_id)
     (run_dir / "analysis.json").write_text(json.dumps(res, indent=2))
+    (run_dir / "dashboard.html").write_text(dashboard.render(res), encoding="utf-8")
     (runs / "LATEST").write_text(run_id)
 
     p = res["portfolio"]
@@ -68,6 +66,7 @@ def cmd_analyze(a) -> None:
               f"{_show(t['collection_effectiveness_index'], '%'):>6}")
     for b in res["bridges"]:
         _print_bridge(b)
+    print(f"\n  Dashboard: {run_dir / 'dashboard.html'}")
 
 
 def main() -> None:

@@ -97,6 +97,26 @@ def _undated_payments(invoices: list[dict], start: date, end: date, base: dict) 
     }
 
 
+def steps(b: dict, show: int) -> list[dict]:
+    """The bridge as a short list to print or draw: sales volume, the customers who
+    moved DSO most, and everyone else (including rounding). Each step starts where
+    the last one ended, so the final 'to' is the total change."""
+    top = sorted(b["customers"], key=lambda c: (-abs(c["days"]), c["customer_id"]))[:show]
+    rows = [{"label": "Sales volume", "days": b["sales_volume"]}]
+    rows += [{"label": c["customer_name"], "days": c["days"], "days_past_due_ar": c["days_past_due_ar"],
+              "days_not_yet_due_ar": c["days_not_yet_due_ar"]}
+             for c in sorted(top, key=lambda c: (-c["days"], c["customer_id"]))]
+    others = len(b["customers"]) - len(top)
+    if others:
+        rows.append({"label": f"Other {others} customers",
+                     "days": _r(b["change"] - sum(r["days"] for r in rows))})
+    at = 0.0
+    for r in rows:
+        r["from"], at = _r(at), at + r["days"]
+        r["to"] = _r(at)
+    return rows
+
+
 def build(invoices: list[dict], start: date, end: date, names: dict[str, str]) -> dict | None:
     """The bridge as saved in analysis.json: days to 2 decimals, largest increase first."""
     raw = split_change(invoices, start, end)
@@ -114,5 +134,6 @@ def build(invoices: list[dict], start: date, end: date, names: dict[str, str]) -
     # Each line is rounded, so they can miss the total by a hair. Show that gap, don't hide it.
     out["rounding"] = _r(out["change"] - out["sales_volume"] - sum(c["days"] for c in customers))
     out["customers"] = customers
+    out["steps"] = steps(out, C.BRIDGE_TOP_CUSTOMERS)
     out["undated_payments"] = _undated_payments(invoices, start, end, raw)
     return out

@@ -4,16 +4,20 @@
 
 Part of an order-to-cash (O2C) agent series with [collections-agent](https://github.com/kamilkolacek/collections-agent). All data is synthetic, for the fictional **Lumina Streaming Co.**
 
-> **In progress.** Working today: the metrics and the DSO change bridge. Still to come: the dashboard, commentary and sample run.
+> **In progress.** Working today: the metrics, the DSO change bridge and the dashboard. Still to come: Claude's commentary and sample run.
 
 ## Try it
 
 You need Python 3.10+. There are no packages to install.
 
 ```bash
-python3 -m dso_agent analyze               # calculate the metrics
+python3 -m dso_agent analyze               # calculate everything and write the dashboard
 python3 -m unittest discover tests -v      # run the tests
 ```
+
+`analyze` creates a folder in `output/runs/` with `analysis.json` (every number) and `dashboard.html` (open it in any browser).
+
+![The DSO dashboard](docs/dashboard.png)
 
 ## Metric definitions
 
@@ -38,5 +42,9 @@ The bridge explains the change in DSO between two dates, in days. It runs twice:
 The parts add up to the total change exactly, and tests check this for every pair of months in the trend. Sales volume is measured first, which is a convention: measuring it second would move a small amount between the two parts.
 
 **Known limitation:** the aging file has no date for partial payments, so they are treated as received before every date in the trend. One invoice is affected (INV-1018-202606, $60,000 paid), which can understate past AR balances by up to that amount. The bridge also reports what the change would be if the payment had arrived after the opening date.
+
+## Accounts to act on
+
+The dashboard lists the five largest past-due balances. It shows how many days of DSO each is worth, how old the oldest item is, and how much is in dispute. This ranks by balance only. For risk scores and a collections worklist, use collections-agent.
 
 MIT License
