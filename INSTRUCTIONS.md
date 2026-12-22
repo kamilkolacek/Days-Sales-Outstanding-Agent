@@ -35,8 +35,25 @@ claude
 | `commentary.md` | The finished commentary on its own |
 | `commentary_draft.md` | Claude's draft, with blanks where the numbers go |
 | `analysis.json` | Every number behind the report |
+| `audit_log.jsonl` | The record of approvals. Don't edit it |
 
 **5. Review it before you share it.** Follow the checklist in [HUMAN_IN_THE_LOOP.md](HUMAN_IN_THE_LOOP.md#human-review-checkpoints).
+
+**6. Approve it.** Open a normal terminal in the same folder, not Claude Code, and run:
+
+```bash
+python3 -m dso_agent approve --by "Sam Rivera"
+```
+
+It shows the commentary and asks you to type the run ID. The dashboard then shows who approved it and when. Keep the code it prints with your records.
+
+The first time, add your own name to `APPROVERS` in [`dso_agent/config.py`](dso_agent/config.py). Sam Rivera is a demo name.
+
+**7. Check again just before you share it.** If anything changed after the approval, this cancels it and tells you what changed:
+
+```bash
+python3 -m dso_agent status
+```
 
 ## Ask a question
 
@@ -65,7 +82,7 @@ The results are saved in `output/`, which Git ignores.
 
 ## Change a setting
 
-The windows, aging buckets and number of accounts shown are in [`dso_agent/config.py`](dso_agent/config.py). Edit it yourself, because Claude isn't allowed to, and get the controller's agreement first. Some tests check the published example, so they will fail after a change like this.
+The windows, aging buckets, number of accounts shown and approvers are in [`dso_agent/config.py`](dso_agent/config.py). Edit it yourself, because Claude isn't allowed to, and get the controller's agreement first. Some tests check the published example, so they will fail after a change like this.
 
 ## Troubleshooting
 
@@ -77,6 +94,11 @@ The windows, aging buckets and number of accounts shown are in [`dso_agent/confi
 | `No runs yet` | Run `python3 -m dso_agent analyze` first |
 | `No commentary yet` | Claude hasn't written the draft for this run. Type `/dso-run` in Claude Code |
 | `FAIL: ... problem(s)` | The draft broke a rule. Claude normally fixes this itself. If not, ask it to fix the draft and validate again |
+| `... is not an authorized approver` | Use a name from `APPROVERS` in `dso_agent/config.py`, or add yours there |
+| `'approve' must be run by a person` | Run it in a normal terminal, not through Claude Code |
+| `APPROVAL CANCELLED` or `CANCELLED` | Something changed after the approval. Review the run and approve it again |
+| `The commentary or dashboard doesn't match` | Run `python3 -m dso_agent validate`, review the result, then approve |
+| `analysis.json was edited` or `LOG BROKEN` | The run can't be trusted any more. Start a new one with `/dso-run` |
 | The dashboard has no commentary | The draft hasn't passed the checks yet, or you ran `analyze` on its own |
 | You want to check that everything works | Run `python3 -m unittest discover tests -v` |
 

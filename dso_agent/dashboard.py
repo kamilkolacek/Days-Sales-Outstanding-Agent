@@ -6,7 +6,7 @@ the internet, so it can be opened offline or attached to an email by a person.""
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, datetime
 from html import escape
 from math import ceil, floor
 
@@ -66,6 +66,14 @@ def _tile(label: str, value: str, change: float | None, unit: str, since: str,
             f"<div class='small'>{delta}</div><div class='small muted'>{note}</div></div>")
 
 
+def _approval(stamp: dict | None) -> str:
+    if not stamp:
+        return "Draft for controller review. Not yet approved."
+    at = datetime.fromisoformat(stamp["at"])
+    return (f"Approved by {escape(stamp['by'])} ({escape(stamp['role'].replace('_', ' '))}) on "
+            f"{at:%b} {at.day}, {at.year} at {at:%H:%M} UTC.")
+
+
 def _commentary(text: str) -> str:
     """Claude's checked commentary. Handles headings, bullets, bold and paragraphs."""
     out, bullets = [], []
@@ -84,7 +92,7 @@ def _commentary(text: str) -> str:
         out.append(f"<h3>{line.lstrip('# ')}</h3>" if line.startswith("#") else f"<p>{line}</p>")
     close()
     return ("<section class='card words'><h2>Commentary</h2><p class='sub'>Written by Claude, with every "
-            f"number filled in by Python. Not yet approved.</p><div class='cols'>{''.join(out)}</div></section>")
+            f"number filled in by Python.</p><div class='cols'>{''.join(out)}</div></section>")
 
 
 def _headlines(a: dict) -> str:
@@ -325,12 +333,12 @@ for(const e of ['pointerleave','blur'])el.addEventListener(e,()=>tip.style.displ
 """
 
 
-def render(a: dict, commentary: str | None = None) -> str:
+def render(a: dict, commentary: str | None = None, approval: dict | None = None) -> str:
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DSO dashboard, {_day(a['as_of'])}</title><style>{CSS}</style></head><body><main>
 <header><h1>Lumina Streaming Co. DSO dashboard</h1>
-<p class="muted">As of {_day(a['as_of'])}. Draft for controller review. Synthetic data.</p></header>
+<p class="muted">As of {_day(a['as_of'])}. {_approval(approval)} Synthetic data.</p></header>
 {_headlines(a)}
 {_commentary(commentary) if commentary else ''}
 {_bridges(a)}

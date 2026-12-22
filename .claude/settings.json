@@ -4,16 +4,33 @@
       "Bash(python3 -m dso_agent analyze:*)",
       "Bash(python3 -m dso_agent facts:*)",
       "Bash(python3 -m dso_agent validate:*)",
+      "Bash(python3 -m dso_agent status:*)",
       "Bash(python3 -m unittest:*)",
       "Edit(output/runs/**/commentary_draft.md)"
     ],
     "deny": [
+      "Bash(python3 -m dso_agent approve:*)",
+      "Bash(python -m dso_agent approve:*)",
       "Edit(data/**)",
       "Edit(output/runs/**/analysis.json)",
       "Edit(output/runs/**/commentary.md)",
       "Edit(output/runs/**/dashboard.html)",
+      "Edit(**/audit_log.jsonl)",
       "Edit(.claude/**)",
       "Edit(dso_agent/config.py)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\""
+          }
+        ]
+      }
     ]
   }
 }

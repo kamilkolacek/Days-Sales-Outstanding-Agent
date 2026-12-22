@@ -8,6 +8,7 @@ Nothing has been released yet. These changes will make up version 0.1.0.
 
 ### Added
 
+- **Recorded approvals** (2026-12-22): `approve` saves who approved a run and when, and stamps the dashboard. `status` shows whether the approval still counts. Changing the numbers, commentary or dashboard cancels it. Claude can't approve.
 - **Instructions** (2026-12-22): `INSTRUCTIONS.md` explains how to set up and run the agent, step by step, with troubleshooting.
 - **README, process diagram and sample run** (2026-12-22): a full guide, a one-page picture of the workflow, and a complete example in `examples/sample-run/`. Tests check that the example still matches the code.
 - **Human-in-the-loop policy** (2026-12-22): `HUMAN_IN_THE_LOOP.md` says who decides what, and what this version doesn't enforce.

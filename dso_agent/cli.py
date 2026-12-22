@@ -4,6 +4,8 @@
              run folder with analysis.json and dashboard.html
   facts      List the facts Claude may use in the commentary (add words to filter)
   validate   Check commentary_draft.md, fill in its numbers, add it to the dashboard
+  approve    Record a person's approval of a run (interactive terminal only)
+  status     Show whether a run is approved, and cancel the approval if a file changed
 """
 from __future__ import annotations
 
@@ -13,7 +15,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from . import commentary, dashboard, engine, facts
+from . import approval, audit, commentary, config, dashboard, engine, facts
 from .data import DataError, load
 
 
@@ -51,6 +53,7 @@ def cmd_analyze(a) -> None:
     run_dir.mkdir(parents=True, exist_ok=True)
     res = engine.analyze(ds, run_id)
     (run_dir / "analysis.json").write_text(json.dumps(res, indent=2))
+    approval.record_analysis(run_dir)
     (run_dir / "dashboard.html").write_text(dashboard.render(res), encoding="utf-8")
     (runs / "LATEST").write_text(run_id)
 
@@ -96,6 +99,15 @@ def cmd_validate(a) -> None:
         sys.exit(f"No commentary yet. Write {draft} first.")
     text = draft.read_text(encoding="utf-8")
     errors = commentary.check(text, res)
+    final = None if errors else commentary.fill(text, res)
+    state, entry, why = approval.status(run_dir)
+    if state == "APPROVED" and final == (run_dir / "commentary.md").read_text(encoding="utf-8"):
+        print(f"PASS: nothing changed, and this run is still {why}")
+        return
+    if state in ("APPROVED", "CHANGED"):
+        reason = why if state == "CHANGED" else "the commentary draft changed after approval"
+        approval.cancel(run_dir, reason)
+        print(f"APPROVAL CANCELLED: {reason}")
     if errors:
         # never leave an older, passing version looking current
         (run_dir / "commentary.md").unlink(missing_ok=True)
@@ -104,12 +116,52 @@ def cmd_validate(a) -> None:
         for e in errors:
             print(f"  {e}")
         sys.exit(1)
-    final = commentary.fill(text, res)
     (run_dir / "commentary.md").write_text(final, encoding="utf-8")
     (run_dir / "dashboard.html").write_text(dashboard.render(res, final), encoding="utf-8")
     print(f"PASS: {len(commentary.BLANK.findall(text))} numbers and dates filled in from the analysis")
     print(f"  Commentary: {run_dir / 'commentary.md'}\n  Dashboard:  {run_dir / 'dashboard.html'}")
-    print("  Next: the controller reviews both before anyone shares them.")
+    print("  Next: the controller reviews both, then approves the run in their own terminal:")
+    print(f"        python3 -m dso_agent approve --by \"{next(iter(config.APPROVERS))}\"")
+
+
+def cmd_approve(a) -> None:
+    if not sys.stdin.isatty():
+        sys.exit("'approve' must be run by a person in an interactive terminal. "
+                 "Claude can't approve its own work.")
+    run_dir, res = _load_run(a.out, a.run)
+    final = run_dir / "commentary.md"
+    if not final.exists():
+        sys.exit("There is no checked commentary to approve. Run: python3 -m dso_agent validate")
+    p = res["portfolio"]
+    print(f"\nRun {run_dir.name} (as of {res['as_of']}): DSO {_show(p['dso'])}, "
+          f"total AR {_fmt(p['total_ar'])}, past due {_fmt(p['past_due'])}\n")
+    print(final.read_text(encoding="utf-8"))
+    print(f"Also check the dashboard: {run_dir / 'dashboard.html'}")
+    if input(f"Type {run_dir.name} to approve this run as {a.by}: ").strip() != run_dir.name:
+        sys.exit("Not approved.")
+    try:
+        approval.approve(run_dir, a.by)
+    except ValueError as e:
+        sys.exit(f"Not approved. {e}")
+    print(f"Approved by {a.by}. The dashboard now says so: {run_dir / 'dashboard.html'}")
+    print(f"  Keep this code with your records: {audit.head_hash(run_dir)}")
+
+
+def cmd_status(a) -> None:
+    run_dir, _ = _load_run(a.out, a.run)
+    state, entry, why = approval.status(run_dir)
+    if state == "CHANGED":
+        approval.cancel(run_dir, why)
+        state = "CANCELLED"
+    elif state == "LOG_BROKEN":
+        approval.remove_stamp(run_dir)
+    print(f"Run {run_dir.name}: {state.replace('_', ' ')} ({why})")
+    if entry and state == "APPROVED":
+        d = entry["details"]
+        print(f"  {d['by']}, {d['role'].replace('_', ' ')}, at {d['at']}, computer user {entry['actor']}")
+    print(f"  Audit log code: {audit.head_hash(run_dir) if state != 'LOG_BROKEN' else 'not available'}")
+    if state != "APPROVED":
+        sys.exit(1)
 
 
 def main() -> None:
@@ -120,12 +172,15 @@ def main() -> None:
     s.add_argument("--data", default="data", help="folder with the four input CSVs")
     s.add_argument("--out", default="output", help="where run folders are written")
     s.set_defaults(fn=cmd_analyze)
-    for name, fn in (("facts", cmd_facts), ("validate", cmd_validate)):
+    for name, fn in (("facts", cmd_facts), ("validate", cmd_validate),
+                     ("approve", cmd_approve), ("status", cmd_status)):
         s = sub.add_parser(name)
         s.add_argument("--run", default="latest", help="run id, or latest")
         s.add_argument("--out", default="output", help="where run folders are written")
         if name == "facts":
             s.add_argument("words", nargs="*", help="only show facts containing these words")
+        if name == "approve":
+            s.add_argument("--by", required=True, help="your name, as listed in config.APPROVERS")
         s.set_defaults(fn=fn)
     a = ap.parse_args()
     a.fn(a)

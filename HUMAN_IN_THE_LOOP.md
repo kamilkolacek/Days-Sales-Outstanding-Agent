@@ -13,13 +13,13 @@ The calculation engine (`dso_agent`) and the Claude Code workflow that writes th
 | Decision | Agent alone? | Human required |
 |---|---|---|
 | Calculate DSO, the bridge, aging and the other metrics | Yes | None |
-| Write the commentary | Yes, as a draft | Controller reviews and approves |
+| Write the commentary | Yes, as a draft | An approver from `config.APPROVERS` reviews it and runs `approve` |
 | Share the dashboard or commentary with a CFO or anyone else | No | Controller |
 | Contact a customer or agree a payment plan | Recommendation only | Account owner |
 | Settle a dispute or issue a credit | Recommendation only | Dispute owner and controller |
 | Place a credit hold | No | Controller |
 | Write off a balance | No | Controller / CFO |
-| Change a definition, window or aging bucket (`config.py`) | No | Controller sign-off; the change shows in `policy_hash` |
+| Change a definition, window, aging bucket or approver (`config.py`) | No | Controller sign-off; the change shows in `policy_hash` |
 
 ## What the agent must never do autonomously
 
@@ -37,15 +37,19 @@ The calculation engine (`dso_agent`) and the Claude Code workflow that writes th
 | No typed numbers | `validate` rejects digits and number words; Python fills in every figure |
 | Numbers on the right customer | `validate` checks that each customer's figure follows that customer's name |
 | Disputes and data gaps disclosed | `validate` rejects a draft that leaves them out |
-| No approval by the agent | `validate` only accepts `status: DRAFT`; the page always says "Not yet approved" |
+| No approval by the agent | Settings deny rule, `.claude/hooks/guard.py`, the approver list, and a check that a person is at the terminal |
+| Approvals stay true | Each one is logged with a SHA-256 fingerprint of the numbers, commentary and dashboard; `validate` and `status` cancel it if any of them changed |
 | No sending | There is no send code in the repo |
 | Data and results are protected | Deny rules in `.claude/settings.json` |
 | No invented causes, sound advice | **Not enforced by code.** Instructions in `CLAUDE.md`, and the controller's review |
 
 ## Known limitations
 
-- **Approval is not recorded.** This version has no approve command. The controller approves outside the tool, for example by replying to an email or signing off in the close checklist.
-- **The deny rules cover Claude's file-editing tools.** They don't inspect every shell command, so review the changes to a run before you rely on it. collections-agent has a stricter guard hook.
+- **The approver's identity isn't verified.** The command checks the name against the list and records the computer user, but it has no password. Anyone at that terminal could type an approver's name.
+- **A change is noticed when `validate` or `status` runs,** not at the moment it happens. A copy of the dashboard that was already shared keeps its approval stamp. Run `status` just before you share it.
+- **Someone with full access could rebuild the whole audit log.** Keep the audit log code that `approve` prints somewhere else, such as in the close checklist. A rebuilt log won't match it.
+- **One approver is enough.** There is no two-person rule.
+- **The guard hook covers approval and the audit log only.** Other protected files are covered by rules for Claude's file-editing tools, which don't inspect every shell command.
 - **The checks can't judge meaning.** A sentence can have the right number and still draw the wrong conclusion.
 
 ## Human review checkpoints
@@ -54,6 +58,8 @@ The calculation engine (`dso_agent`) and the Claude Code workflow that writes th
 - [ ] Confirm that each recommended next step makes sense with the account owner
 - [ ] Check the "Data gaps" section, and get any missing payment dates
 - [ ] Agree total AR to the general ledger before sharing
+- [ ] Run `approve`, and record the audit log code outside the repo
+- [ ] Run `status` just before sharing, and share only if it says APPROVED
 - [ ] After any change to `config.py`, record the new `policy_hash` from `analysis.json`
 
 ## Data note

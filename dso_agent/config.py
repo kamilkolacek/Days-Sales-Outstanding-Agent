@@ -26,3 +26,10 @@ BRIDGE_TOP_CUSTOMERS = 5        # customers named in the bridge; the rest are gr
 # --- Accounts to act on -------------------------------------------------------------
 # Ranked by past-due balance. This is not a risk score: collections-agent owns that.
 TOP_ACCOUNTS = 5
+
+# --- Approval -------------------------------------------------------------------------
+# Only these people may approve a run (name -> role). Editing this list changes the
+# policy_hash saved with every run. Sam Rivera is a demo name: replace it with yours.
+APPROVERS = {
+    "Sam Rivera": "controller",
+}
