@@ -1,0 +1,17 @@
+# Changelog
+
+What changed in dso-agent, newest first. The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## Unreleased
+
+Nothing has been released yet. These changes will make up version 0.1.0.
+
+### Added
+
+- **This changelog** (2026-12-22).
+- **Dashboard** (2026-12-22, [#1](https://github.com/kamilkolacek/Days-Sales-Outstanding-Agent/pull/1)): `analyze` also writes `dashboard.html`, one page with the four headline numbers, the bridge, the six-month trend, AR aging and the five largest past-due accounts.
+- **DSO change bridge** (2026-12-22): splits the change in DSO into sales volume and each customer's AR, since last month-end and since the start of the trend. It also shows how an undated partial payment could change the result.
+- **Metrics** (2026-12-22): DSO, Best Possible DSO, Average Days Delinquent, Collection Effectiveness Index, AR aging and a six-month trend. Tests check that the DSO figures match collections-agent.
+- **Input checks** (2026-12-22): missing files, duplicate invoices, invalid dates, mixed currencies and similar problems stop the run with a clear message.
+- **Synthetic data** (2026-12-22): the four CSV files from collections-agent, as of October 31, 2026.
+- **Automated tests** (2026-12-22): run on every push, on Python 3.10 to 3.13.

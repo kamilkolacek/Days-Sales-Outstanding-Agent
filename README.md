@@ -47,4 +47,6 @@ The parts add up to the total change exactly, and tests check this for every pai
 
 The dashboard lists the five largest past-due balances. It shows how many days of DSO each is worth, how old the oldest item is, and how much is in dispute. This ranks by balance only. For risk scores and a collections worklist, use collections-agent.
 
+Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
 MIT License
