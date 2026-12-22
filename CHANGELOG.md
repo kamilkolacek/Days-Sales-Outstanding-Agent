@@ -8,6 +8,7 @@ Nothing has been released yet. These changes will make up version 0.1.0.
 
 ### Added
 
+- **Stricter command guard** (2026-12-22): the guard hook now checks what every terminal command and script would change. It blocks changes to the data, results and settings, sending anything out, undoing a person's changes with Git, and commands it can't read. Reading files is still allowed.
 - **General ledger check** (2026-12-22): enter the ledger balance in `gl_balance.csv`, and the agent compares it with total AR to the cent. A difference, or a missing balance, is shown on the dashboard and before approval, and the commentary has to disclose it.
 - **Second approver** (2026-12-22): Kamil Kolacek, as controller, joins the made-up Sam Rivera on the approver list. Either one can approve a run.
 - **Recorded approvals** (2026-12-22): `approve` saves who approved a run and when, and stamps the dashboard. `status` shows whether the approval still counts. Changing the numbers, commentary or dashboard cancels it. Claude can't approve.

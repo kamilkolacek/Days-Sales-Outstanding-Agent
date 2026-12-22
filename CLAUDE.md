@@ -53,6 +53,9 @@ the sentence around them. If a fact you want isn't listed, leave the point out a
    `.claude/` or `dso_agent/config.py`. If the data fails to load, report it. Don't patch it.
 10. **Never weaken a check to get a pass.** If a check seems wrong, tell the user.
 
+The guard hook checks every command and file edit. If it blocks one, don't reword it to get through. Use a plain
+command with full paths if it says it can't read yours. Otherwise, tell the user what you needed and why.
+
 ## Approval (for your information: you never do this)
 
 `approve` saves a fingerprint of the numbers, commentary and dashboard in the run's audit log. If you
