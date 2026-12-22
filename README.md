@@ -25,7 +25,7 @@ Part of an order-to-cash (O2C) agent series with [collections-agent](https://git
 | **Writes the commentary** | Claude explains the story in plain words and recommends a next step for each account. |
 | **Puts it on one page** | A single HTML file that opens in any browser and loads nothing from the internet. |
 
-See a complete example in [`examples/sample-run/`](examples/sample-run/): the [commentary](examples/sample-run/commentary.md), the [draft Claude wrote](examples/sample-run/commentary_draft.md) and [every number behind it](examples/sample-run/analysis.json). To open the [dashboard](examples/sample-run/dashboard.html) itself, download the repo first, because GitHub shows HTML files as code.
+See a complete example, written by Claude with `/dso-run`, in [`examples/sample-run/`](examples/sample-run/): the [commentary](examples/sample-run/commentary.md), the [draft Claude wrote](examples/sample-run/commentary_draft.md) and [every number behind it](examples/sample-run/analysis.json). To open the [dashboard](examples/sample-run/dashboard.html) itself, download the repo first, because GitHub shows HTML files as code.
 
 ---
 

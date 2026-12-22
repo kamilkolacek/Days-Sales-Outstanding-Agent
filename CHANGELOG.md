@@ -21,4 +21,5 @@ Nothing has been released yet. These changes will make up version 0.1.0.
 
 ### Changed
 
+- **Claude's settings** (2026-12-22): removed rules that Claude Code ignored and warned about. The remaining rules still block edits to the data, results and settings.
 - **Disputes** (2026-12-22): the dashboard now shows the amount a customer actually disputes, not the full balance of the disputed invoice.
