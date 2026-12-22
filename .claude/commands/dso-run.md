@@ -14,4 +14,6 @@ Follow the hard rules in CLAUDE.md throughout.
 5. **Read** the finished `commentary.md`. Check that each sentence is true and makes sense with its
    numbers filled in. If not, fix the draft and validate again.
 6. **Summarize** in under 8 lines: DSO and its change, the main driver, the first account to act on,
-   any data gap, and where `dashboard.html` is. Say that the controller needs to review it. Stop there.
+   any data gap, and where `dashboard.html` is. Say that the controller needs to review it, then
+   approve it in their own terminal with `python3 -m dso_agent approve --by "<name>"`. You can't run
+   that command, so never try. Stop there.

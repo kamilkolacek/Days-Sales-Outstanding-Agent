@@ -9,7 +9,7 @@
 
 Part of an order-to-cash (O2C) agent series with [collections-agent](https://github.com/kamilkolacek/collections-agent), which ranks overdue accounts and drafts the emails. All data is synthetic, for the fictional **Lumina Streaming Co.**
 
-> Python does the math. Claude explains it. A person approves it before anyone shares it.
+> Python does the math. Claude explains it. A person approves it, and any later change cancels the approval.
 
 ![The DSO dashboard](docs/dashboard.png)
 
@@ -69,7 +69,12 @@ claude
 Claude reads the results, writes the commentary, checks it and adds it to `dashboard.html` in the run folder. Then it stops and waits for you.
 
 ```bash
-# 4. Run the tests
+# 4. Review it, then approve it in your own terminal
+python3 -m dso_agent approve --by "Sam Rivera"
+```
+
+```bash
+# 5. Run the tests
 python3 -m unittest discover tests -v
 ```
 
@@ -100,7 +105,18 @@ A draft can't reach the dashboard until `python3 -m dso_agent validate` passes a
 | K5 | All sections are there, every top account is named, and disputes and data gaps are disclosed |
 | K6 | No links, email addresses or HTML |
 
-The checks can't judge whether a sentence is wise or true. That is the controller's job, and the page says "Not yet approved" to make it clear. [HUMAN_IN_THE_LOOP.md](HUMAN_IN_THE_LOOP.md) lists who decides what, and what this version doesn't enforce.
+The checks can't judge whether a sentence is wise or true. That is the controller's job.
+
+### Approval that can't go stale
+
+The dashboard says "Not yet approved" until a person runs `approve`. The command shows the commentary, asks the person to type the run ID, and stamps the dashboard with their name and the time.
+
+- **Only listed people can approve.** They are in `APPROVERS` in [`dso_agent/config.py`](dso_agent/config.py). Sam Rivera is a demo name, so replace it with yours.
+- **Claude can't approve.** The command needs a person at a terminal, and a guard hook blocks the known ways for Claude to run it or fake a terminal.
+- **Any change cancels it.** The approval is saved with a fingerprint of the numbers, the commentary and the dashboard. If one changes, `validate` or `status` cancels the approval and the stamp comes off.
+- **It leaves a record.** Each run has an `audit_log.jsonl`. Editing an earlier entry breaks the log, and the approval no longer counts.
+
+[HUMAN_IN_THE_LOOP.md](HUMAN_IN_THE_LOOP.md) lists who decides what, and what this version doesn't enforce.
 
 ---
 
@@ -138,6 +154,8 @@ DSO, Best Possible DSO and ADD use the same formulas and data as collections-age
 | `python3 -m dso_agent analyze` | Calculates everything and writes a new run folder |
 | `python3 -m dso_agent facts [words]` | Lists the numbers Claude can use, with their wording |
 | `python3 -m dso_agent validate` | Checks the draft, fills in its numbers and updates the dashboard |
+| `python3 -m dso_agent approve --by "Name"` | Records a person's approval of the latest run |
+| `python3 -m dso_agent status` | Shows whether the run is approved, and cancels the approval if a file changed |
 
 ---
 
@@ -164,9 +182,10 @@ INSTRUCTIONS.md              step-by-step setup, use and troubleshooting
 HUMAN_IN_THE_LOOP.md         who decides what, and known limitations
 CHANGELOG.md                 what changed
 .claude/commands/            /dso-run and /dso-explain
+.claude/hooks/guard.py       blocks Claude from approving or changing the audit log
 .claude/settings.json        what Claude may run and may not edit
 dso_agent/                   Python engine: config, data, calc, bridge, accounts, facts,
-                             commentary, dashboard, engine, cli
+                             commentary, dashboard, approval, audit, engine, cli
 templates/commentary.md      outline of the commentary
 data/                        synthetic inputs
 docs/                        dashboard picture and process diagram
