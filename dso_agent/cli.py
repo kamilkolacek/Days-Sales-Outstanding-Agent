@@ -2,6 +2,8 @@
 
   analyze    Calculate the metrics and the DSO change bridge, and write a new
              run folder with analysis.json and dashboard.html
+  facts      List the facts Claude may use in the commentary (add words to filter)
+  validate   Check commentary_draft.md, fill in its numbers, add it to the dashboard
 """
 from __future__ import annotations
 
@@ -11,7 +13,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from . import dashboard, engine
+from . import commentary, dashboard, engine, facts
 from .data import DataError, load
 
 
@@ -69,6 +71,47 @@ def cmd_analyze(a) -> None:
     print(f"\n  Dashboard: {run_dir / 'dashboard.html'}")
 
 
+def _load_run(out: str, run: str) -> tuple[Path, dict]:
+    runs = Path(out) / "runs"
+    if run == "latest":
+        if not (runs / "LATEST").exists():
+            sys.exit("No runs yet. Run: python3 -m dso_agent analyze")
+        run = (runs / "LATEST").read_text().strip()
+    if not (runs / run / "analysis.json").exists():
+        sys.exit(f"Run not found: {runs / run}")
+    return runs / run, json.loads((runs / run / "analysis.json").read_text())
+
+
+def cmd_facts(a) -> None:
+    _, res = _load_run(a.out, a.run)
+    for k, v in facts.build(res).items():
+        if all(w.lower() in f"{k} {v}".lower() for w in a.words):
+            print(f"{{{{{k}}}}}  {v}")
+
+
+def cmd_validate(a) -> None:
+    run_dir, res = _load_run(a.out, a.run)
+    draft = run_dir / "commentary_draft.md"
+    if not draft.exists():
+        sys.exit(f"No commentary yet. Write {draft} first.")
+    text = draft.read_text(encoding="utf-8")
+    errors = commentary.check(text, res)
+    if errors:
+        # never leave an older, passing version looking current
+        (run_dir / "commentary.md").unlink(missing_ok=True)
+        (run_dir / "dashboard.html").write_text(dashboard.render(res), encoding="utf-8")
+        print(f"FAIL: {len(errors)} problem(s) in {draft}")
+        for e in errors:
+            print(f"  {e}")
+        sys.exit(1)
+    final = commentary.fill(text, res)
+    (run_dir / "commentary.md").write_text(final, encoding="utf-8")
+    (run_dir / "dashboard.html").write_text(dashboard.render(res, final), encoding="utf-8")
+    print(f"PASS: {len(commentary.BLANK.findall(text))} numbers and dates filled in from the analysis")
+    print(f"  Commentary: {run_dir / 'commentary.md'}\n  Dashboard:  {run_dir / 'dashboard.html'}")
+    print("  Next: the controller reviews both before anyone shares them.")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="dso_agent", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -77,5 +120,12 @@ def main() -> None:
     s.add_argument("--data", default="data", help="folder with the four input CSVs")
     s.add_argument("--out", default="output", help="where run folders are written")
     s.set_defaults(fn=cmd_analyze)
+    for name, fn in (("facts", cmd_facts), ("validate", cmd_validate)):
+        s = sub.add_parser(name)
+        s.add_argument("--run", default="latest", help="run id, or latest")
+        s.add_argument("--out", default="output", help="where run folders are written")
+        if name == "facts":
+            s.add_argument("words", nargs="*", help="only show facts containing these words")
+        s.set_defaults(fn=fn)
     a = ap.parse_args()
     a.fn(a)

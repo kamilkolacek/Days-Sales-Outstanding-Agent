@@ -4,7 +4,7 @@
 
 Part of an order-to-cash (O2C) agent series with [collections-agent](https://github.com/kamilkolacek/collections-agent). All data is synthetic, for the fictional **Lumina Streaming Co.**
 
-> **In progress.** Working today: the metrics, the DSO change bridge and the dashboard. Still to come: Claude's commentary and sample run.
+> **In progress.** Working today: the metrics, the DSO change bridge, the dashboard and Claude's commentary. Still to come: the full README, process diagram and sample run.
 
 ## Try it
 
@@ -18,6 +18,18 @@ python3 -m unittest discover tests -v      # run the tests
 `analyze` creates a folder in `output/runs/` with `analysis.json` (every number) and `dashboard.html` (open it in any browser).
 
 ![The DSO dashboard](docs/dashboard.png)
+
+To add Claude's commentary, open the folder in [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) and run `/dso-run`. Use `/dso-explain` to ask a question about the latest run.
+
+## How the commentary stays accurate
+
+Claude never types a number. It writes a blank, and Python fills it in from the analysis:
+
+| Claude writes | The reader sees |
+|---|---|
+| `DSO {{dso.moved}} in the last month to {{dso}}.` | DSO rose 5.3 days in the last month to 74.4 days. |
+
+`python3 -m dso_agent validate` rejects a draft that has a typed number, an unknown blank, a number on the wrong customer, a missing top account, or an undisclosed dispute or data gap. It can't judge whether a sentence is wise or complete, so a controller reviews the commentary before anyone shares it.
 
 ## Metric definitions
 
@@ -45,7 +57,7 @@ The parts add up to the total change exactly, and tests check this for every pai
 
 ## Accounts to act on
 
-The dashboard lists the five largest past-due balances. It shows how many days of DSO each is worth, how old the oldest item is, and how much is in dispute. This ranks by balance only. For risk scores and a collections worklist, use collections-agent.
+The dashboard lists the five largest past-due balances. It shows how many days of DSO each is worth, how old the oldest item is, and how much the customer disputes. This ranks by balance only. For risk scores and a collections worklist, use collections-agent.
 
 Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 

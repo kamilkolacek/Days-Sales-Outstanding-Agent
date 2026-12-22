@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -m dso_agent analyze:*)",
+      "Bash(python3 -m dso_agent facts:*)",
+      "Bash(python3 -m dso_agent validate:*)",
+      "Bash(python3 -m unittest:*)",
+      "Write(output/runs/**/commentary_draft.md)",
+      "Edit(output/runs/**/commentary_draft.md)"
+    ],
+    "deny": [
+      "Edit(data/**)",
+      "Write(data/**)",
+      "Edit(output/runs/**/analysis.json)",
+      "Write(output/runs/**/analysis.json)",
+      "Edit(output/runs/**/commentary.md)",
+      "Write(output/runs/**/commentary.md)",
+      "Edit(output/runs/**/dashboard.html)",
+      "Write(output/runs/**/dashboard.html)",
+      "Edit(.claude/**)",
+      "Write(.claude/**)",
+      "Edit(dso_agent/config.py)",
+      "Write(dso_agent/config.py)"
+    ]
+  }
+}

@@ -5,6 +5,7 @@ only arithmetic here is where to place a bar or a dot. The page loads nothing fr
 the internet, so it can be opened offline or attached to an email by a person."""
 from __future__ import annotations
 
+import re
 from datetime import date
 from html import escape
 from math import ceil, floor
@@ -63,6 +64,27 @@ def _tile(label: str, value: str, change: float | None, unit: str, since: str,
                  f"<span class='muted'>since {_day(since)}</span>")
     return (f"<div class='card tile'><div class='label'>{label}</div><div class='value'>{value}</div>"
             f"<div class='small'>{delta}</div><div class='small muted'>{note}</div></div>")
+
+
+def _commentary(text: str) -> str:
+    """Claude's checked commentary. Handles headings, bullets, bold and paragraphs."""
+    out, bullets = [], []
+
+    def close() -> None:
+        if bullets:
+            out.append("<ul>" + "".join(f"<li>{b}</li>" for b in bullets) + "</ul>")
+            bullets.clear()
+
+    for block in re.split(r"\n\s*\n|\n(?=[-#])", text.strip()):
+        line = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", escape(" ".join(block.split())))
+        if line.startswith("- "):
+            bullets.append(line[2:])
+            continue
+        close()
+        out.append(f"<h3>{line.lstrip('# ')}</h3>" if line.startswith("#") else f"<p>{line}</p>")
+    close()
+    return ("<section class='card words'><h2>Commentary</h2><p class='sub'>Written by Claude, with every "
+            f"number filled in by Python. Not yet approved.</p><div class='cols'>{''.join(out)}</div></section>")
 
 
 def _headlines(a: dict) -> str:
@@ -213,16 +235,15 @@ def _accounts(a: dict) -> str:
     if not rows:
         return f"<section class='card'>{title}<p>No account is past due.</p></section>"
     table = _table(["Account", "Past due", "Days of DSO", "DSO change since last month", "Oldest item",
-                    "In dispute", "Owner"],
+                    "Disputed amount", "Owner"],
                    [[r["customer_name"], _money(r["past_due"]),
                      "n/a" if r["dso_days"] is None else f"{r['dso_days']:.2f}",
-                     _signed(r["dso_change_since_last_month"]), f"{r['oldest_days_past_due']} days late",
-                     _money(r["past_due_in_dispute"]) if r["past_due_in_dispute"] else "None",
+                     _signed(r["dso_change_since_last_month"]), f"{r['oldest_days_past_due']} day{'' if r['oldest_days_past_due'] == 1 else 's'} late",
+                     _money(sum(d["disputed_amount"] for d in r["disputes"])) if r["disputes"] else "None",
                      r["account_owner"]] for r in rows])
     return (f"<section class='card'>{title}<p class='sub'>The largest past-due balances, holding "
             f"{a['top_accounts_share']:.0%} of all past-due AR. Days of DSO is how far DSO would fall if the "
-            f"balance were collected. In dispute is the full balance of the disputed invoices.</p>{table}"
-            "</section>")
+            f"balance were collected.</p>{table}</section>")
 
 
 CSS = """
@@ -270,6 +291,9 @@ border-radius:4px;font-size:13px}.row.wide{grid-template-columns:104px 1fr 84px}
 .legend{font-size:13px;color:var(--ink2);margin-top:10px}
 .key{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 5px 0 12px}.key:first-child{margin-left:0}
 .note{font-size:13px;margin-top:12px;padding-left:12px;border-left:3px solid var(--axis)}
+.words h3{margin-top:16px}.cols{columns:2 400px;column-gap:36px;margin-top:12px}.cols>:first-child{margin-top:0}
+.cols h3{break-after:avoid}.cols li{break-inside:avoid}.cols p,.words ul{margin:4px 0 0}
+.words ul{padding-left:20px}.words li{margin-top:4px}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;margin-top:12px}
 th,td{padding:7px 12px 7px 0;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;
 font-variant-numeric:tabular-nums}th:first-child{text-align:left}thead th{color:var(--ink2);font-weight:500}
@@ -301,13 +325,14 @@ for(const e of ['pointerleave','blur'])el.addEventListener(e,()=>tip.style.displ
 """
 
 
-def render(a: dict) -> str:
+def render(a: dict, commentary: str | None = None) -> str:
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DSO dashboard, {_day(a['as_of'])}</title><style>{CSS}</style></head><body><main>
 <header><h1>Lumina Streaming Co. DSO dashboard</h1>
 <p class="muted">As of {_day(a['as_of'])}. Draft for controller review. Synthetic data.</p></header>
 {_headlines(a)}
+{_commentary(commentary) if commentary else ''}
 {_bridges(a)}
 <div class="pair">{_trend(a)}{_aging(a)}</div>
 {_accounts(a)}
