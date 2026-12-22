@@ -43,7 +43,7 @@ class TestSampleRun(unittest.TestCase):
 
 class TestDocs(unittest.TestCase):
     def test_links_to_files_work(self):
-        for doc in ("README.md", "HUMAN_IN_THE_LOOP.md", "CHANGELOG.md"):
+        for doc in ("README.md", "INSTRUCTIONS.md", "HUMAN_IN_THE_LOOP.md", "CHANGELOG.md"):
             for link in re.findall(r"\]\((?!https?:)([^)#]+)", read(ROOT / doc)):
                 with self.subTest(doc=doc, link=link):
                     self.assertTrue((ROOT / link).exists())
