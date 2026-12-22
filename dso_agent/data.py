@@ -1,9 +1,11 @@
-"""Load and validate the four input files. Fails loudly on bad data rather than
+"""Load and validate the input files. Fails loudly on bad data rather than
 guessing - a DSO built on a broken aging report should not reach a CFO.
 
 Same files and column names as collections-agent, plus three checks that matter
 more here because sales and past AR balances are rebuilt from both invoice files:
-no invoice in both files, one as-of date, and nothing dated after it."""
+no invoice in both files, one as-of date, and nothing dated after it.
+
+gl_balance.csv is optional. A person enters the general ledger balance there."""
 from __future__ import annotations
 
 import csv
@@ -22,6 +24,8 @@ REQUIRED = {
     "disputes.csv": ["dispute_id", "customer_id", "invoice_id", "reason",
                      "disputed_amount", "status"],
 }
+LEDGER_FILE = "gl_balance.csv"
+LEDGER_COLUMNS = ["as_of_date", "gl_account", "gl_balance"]
 
 
 class DataError(ValueError):
@@ -36,6 +40,7 @@ class Dataset:
     history: list[dict]
     disputes: list[dict]
     file_hashes: dict[str, str] = field(default_factory=dict)
+    ledger: list[dict] = field(default_factory=list)      # empty if no balance was entered
 
     @property
     def invoices(self) -> list[dict]:
@@ -57,7 +62,8 @@ def _read(path: Path) -> list[dict]:
     with open(path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         rows = list(reader)
-    missing = [c for c in REQUIRED[path.name] if c not in (reader.fieldnames or [])]
+    columns = LEDGER_COLUMNS if path.name == LEDGER_FILE else REQUIRED[path.name]
+    missing = [c for c in columns if c not in (reader.fieldnames or [])]
     if missing:
         raise DataError(f"{path.name} is missing columns: {missing}")
     return rows
@@ -92,6 +98,26 @@ def _check_invoice(r: dict, file: str, customers: dict, as_of: date) -> None:
         raise DataError(f"{file}: {r['invoice_id']} is due before it was issued")
     if r["invoice_date"] > as_of:
         raise DataError(f"{file}: {r['invoice_id']} is dated after the as-of date {as_of}")
+
+
+def _load_ledger(path: Path, as_of: date) -> list[dict]:
+    """The general ledger balance a person entered, one row per AR account."""
+    if not path.exists():
+        return []
+    rows = _read(path)
+    if not rows:
+        raise DataError(f"{path.name} has no rows. Enter the ledger balance, or remove the file "
+                        "to run without this check")
+    for r in rows:
+        if not (r["gl_account"] or "").strip():
+            raise DataError(f"{path.name}: a row has no gl_account")
+        r["gl_balance"] = _num(r, "gl_balance", path.name, r["gl_account"])
+        if _date(r, "as_of_date", path.name, r["gl_account"]) != as_of:
+            raise DataError(f"{path.name}: {r['gl_account']} is as of {r['as_of_date']}, but the AR aging "
+                            f"is as of {as_of}. Enter the ledger balance for the same date")
+    if len({r["gl_account"].strip() for r in rows}) != len(rows):
+        raise DataError(f"{path.name} lists the same gl_account twice")
+    return rows
 
 
 def load(data_dir: str | Path) -> Dataset:
@@ -158,9 +184,11 @@ def load(data_dir: str | Path) -> Dataset:
             raise DataError(f"disputes.csv: {r['dispute_id']} references {r['invoice_id']}, "
                             "which is not on the open AR aging")
 
-    currencies = {r.get("currency") or "USD" for r in open_inv + cust_rows}
+    ledger = _load_ledger(d / LEDGER_FILE, as_of)
+
+    currencies = {r.get("currency") or "USD" for r in open_inv + cust_rows + ledger}
     if len(currencies) > 1:
         raise DataError(f"mixed currencies {sorted(currencies)}: convert to one currency before running")
 
-    hashes = {name: _sha256(d / name) for name in REQUIRED}
-    return Dataset(as_of, customers, open_inv, hist, disputes, hashes)
+    hashes = {name: _sha256(d / name) for name in [*REQUIRED, *([LEDGER_FILE] if ledger else [])]}
+    return Dataset(as_of, customers, open_inv, hist, disputes, hashes, ledger)

@@ -15,7 +15,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from . import approval, audit, commentary, config, dashboard, engine, facts
+from . import approval, audit, commentary, config, dashboard, engine, facts, ledger
 from .data import DataError, load
 
 
@@ -64,6 +64,7 @@ def cmd_analyze(a) -> None:
           f"average days delinquent {_show(p['average_days_delinquent'])}")
     print(f"  Collection effectiveness {_show(p['collection_effectiveness_index'], '%')} "
           f"({_fmt(p['collected'])} collected of {_fmt(p['collectible'])} collectible)")
+    print(f"  {ledger.headline(res)}")
     print("\n  Period end    Total AR     DSO   Best    ADD    CEI")
     for t in res["trend"]:
         print(f"  {t['period_end']}  {_fmt(t['total_ar']):>10}  {_show(t['dso']):>6} "
@@ -136,6 +137,7 @@ def cmd_approve(a) -> None:
     print(f"\nRun {run_dir.name} (as of {res['as_of']}): DSO {_show(p['dso'])}, "
           f"total AR {_fmt(p['total_ar'])}, past due {_fmt(p['past_due'])}\n")
     print(final.read_text(encoding="utf-8"))
+    print(f"GENERAL LEDGER: {ledger.headline(res)}.\n  {ledger.detail(res)}\n")
     print(f"Also check the dashboard: {run_dir / 'dashboard.html'}")
     if input(f"Type {run_dir.name} to approve this run as {a.by}: ").strip() != run_dir.name:
         sys.exit("Not approved.")
@@ -169,7 +171,7 @@ def main() -> None:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("analyze")
-    s.add_argument("--data", default="data", help="folder with the four input CSVs")
+    s.add_argument("--data", default="data", help="folder with the input CSVs")
     s.add_argument("--out", default="output", help="where run folders are written")
     s.set_defaults(fn=cmd_analyze)
     for name, fn in (("facts", cmd_facts), ("validate", cmd_validate),

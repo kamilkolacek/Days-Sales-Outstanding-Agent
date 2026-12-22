@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from datetime import date
 
+from . import ledger
+
 
 def _money(x: float) -> str:
     return f"${x:,.0f}"
@@ -38,6 +40,15 @@ def _effect(x: float | None) -> str:
     return _worded(x, 2, "added", "removed", "had no measurable effect")
 
 
+def _ledger(r: dict) -> str:
+    """Reads correctly in "The general ledger balance {{ledger.compared}} total AR"."""
+    if r["status"] == "NOT_ENTERED":
+        return "was not entered, so it has not been compared with"
+    if r["status"] == "MATCHES":
+        return "matches"
+    return f"is {ledger.money(abs(r['difference']))} {'higher' if r['difference'] > 0 else 'lower'} than"
+
+
 def build(a: dict) -> dict[str, str]:
     p, change, first = a["portfolio"], a["change_since_last_month"], a["trend"][0]
     f = {
@@ -54,6 +65,10 @@ def build(a: dict) -> dict[str, str]:
         "top_accounts_count": str(min(a["policy"]["TOP_ACCOUNTS"], len(a["past_due_accounts"]))),
         "top_accounts_share": f"{a['top_accounts_share']:.0%}",
     }
+    gl = ledger.result(a)
+    f["ledger.compared"] = _ledger(gl)
+    if gl["balance"] is not None:
+        f["ledger.balance"] = ledger.money(gl["balance"])
     for name, key, unit in (("dso", "dso", "days"), ("best_possible_dso", "best_possible_dso", "days"),
                             ("days_delinquent", "average_days_delinquent", "days"),
                             ("effectiveness", "collection_effectiveness_index", "%")):

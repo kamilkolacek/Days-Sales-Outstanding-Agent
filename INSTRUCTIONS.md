@@ -74,11 +74,30 @@ python3 -m dso_agent analyze
 ## Use your own data
 
 1. Read the [data note](HUMAN_IN_THE_LOOP.md#data-note) first.
-2. Export the four files listed in [the README](README.md#the-data), with the same file and column names. Dates must look like `2026-10-31`.
+2. Export the first four files listed in [the README](README.md#the-data), with the same file and column names. Dates must look like `2026-10-31`.
 3. Put them in a folder outside this repo, so they can't be published by accident.
-4. In Claude Code, type: `Do a full DSO run using the data in path/to/folder`.
+4. Enter the ledger balance in the same folder, as shown below.
+5. In Claude Code, type: `Do a full DSO run using the data in path/to/folder`.
 
 The results are saved in `output/`, which Git ignores.
+
+## Enter the general ledger balance
+
+The agent compares total AR with your ledger. Copy [`data/gl_balance.csv`](data/gl_balance.csv) and change the date and the balance:
+
+```
+as_of_date,gl_account,gl_balance,currency
+2026-10-31,1200 Accounts receivable,2939942.04,USD
+```
+
+- **Take the balance from the ledger itself,** for example the trial balance. If you copy the total from the aging report, the check proves nothing.
+- **Use the same date as the AR aging.** The run stops if the dates differ.
+- **If AR is in more than one ledger account,** add a row for each. The agent adds them up.
+- **Enter it yourself.** Claude isn't allowed to.
+
+If you leave the file out, the run still works, but the dashboard says total AR wasn't checked.
+
+If there is a difference, find the reason before you approve. Common ones are unapplied cash, credit memos, manual journal entries and invoices posted after the cut-off.
 
 ## Change a setting
 
@@ -91,6 +110,7 @@ The windows, aging buckets, number of accounts shown and approvers are in [`dso_
 | `python3: command not found` | Install Python 3.10 or newer from python.org. On Windows, try `python` instead of `python3` |
 | `No module named dso_agent` | You're in the wrong folder. Go to the `Days-Sales-Outstanding-Agent` folder first |
 | `DATA ERROR: ...` | The input data failed a check. The message says which file and what is wrong. Fix the data, don't bypass the check |
+| `Total AR does not match the general ledger` | The ledger and the open invoices have different totals. Find the reason, correct whichever is wrong, and start a new run |
 | `No runs yet` | Run `python3 -m dso_agent analyze` first |
 | `No commentary yet` | Claude hasn't written the draft for this run. Type `/dso-run` in Claude Code |
 | `FAIL: ... problem(s)` | The draft broke a rule. Claude normally fixes this itself. If not, ask it to fix the draft and validate again |

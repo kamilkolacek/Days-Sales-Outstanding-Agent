@@ -23,6 +23,7 @@ Part of an order-to-cash (O2C) agent series with [collections-agent](https://git
 | **Explains the change** | A bridge splits the change in DSO into sales volume and each customer's AR. The parts add up to the total. |
 | **Names the accounts to act on** | The five largest past-due balances, with the days of DSO each is worth, the oldest item and any disputed amount. |
 | **Writes the commentary** | Claude explains the story in plain words and recommends a next step for each account. |
+| **Checks the total** | Compares total AR with the general ledger balance you enter, and flags any difference to the cent. |
 | **Puts it on one page** | A single HTML file that opens in any browser and loads nothing from the internet. |
 
 See a complete example, written by Claude with `/dso-run`, in [`examples/sample-run/`](examples/sample-run/): the [commentary](examples/sample-run/commentary.md), the [draft Claude wrote](examples/sample-run/commentary_draft.md) and [every number behind it](examples/sample-run/analysis.json). To open the [dashboard](examples/sample-run/dashboard.html) itself, download the repo first, because GitHub shows HTML files as code.
@@ -51,6 +52,7 @@ Run 2026-10-31_190838  (as of 2026-10-31)  ->  output/runs/2026-10-31_190838
   Total AR $2,939,942 | past due $1,655,927 (56%)
   DSO 74.4 | best possible 32.5 | average days delinquent 41.9
   Collection effectiveness 64.6% ($3,021,288 collected of $4,677,215 collectible)
+  Total AR matches the general ledger
   ...
   Why DSO moved, 2026-09-30 to 2026-10-31
     Opening DSO                      69.06
@@ -102,10 +104,22 @@ A draft can't reach the dashboard until `python3 -m dso_agent validate` passes a
 | K2 | Every blank is a fact Python calculated |
 | K3 | No number is typed by hand, in digits or in words |
 | K4 | A customer's number follows that customer's name in the same sentence |
-| K5 | All sections are there, every top account is named, and disputes and data gaps are disclosed |
+| K5 | All sections are there, every top account is named, and disputes, data gaps and any ledger difference are disclosed |
 | K6 | No links, email addresses or HTML |
 
 The checks can't judge whether a sentence is wise or true. That is the controller's job.
+
+### Total AR is tied to the general ledger
+
+DSO is only as good as the AR total behind it. You enter the ledger balance in [`data/gl_balance.csv`](data/gl_balance.csv), and Python compares it with the open invoices.
+
+| Result | What happens |
+|---|---|
+| **Matches** | The dashboard says so |
+| **Differs, even by a cent** | The dashboard shows both totals and the difference, and Claude has to disclose it |
+| **Not entered** | The dashboard says the check wasn't done, and Claude has to disclose it |
+
+You also see the result before you approve. A difference doesn't block approval, because the controller decides whether it matters. The agent doesn't look for the cause, and DSO always uses the open invoices.
 
 ### Approval that can't go stale
 
@@ -161,16 +175,17 @@ DSO, Best Possible DSO and ADD use the same formulas and data as collections-age
 
 ## The data
 
-Twenty fictional B2B customers with 13 months of invoices and payments, as of **October 31, 2026**. The files are copied from collections-agent.
+Twenty fictional B2B customers with 13 months of invoices and payments, as of **October 31, 2026**. The first four files are copied from collections-agent.
 
 ```
 data/customer_master.csv    segment, terms, account owner
 data/ar_aging.csv           open invoices as of 2026-10-31
 data/payment_history.csv    paid invoices, Oct 2025 to Oct 2026
 data/disputes.csv           open disputes
+data/gl_balance.csv         general ledger AR balance, entered by a person (optional)
 ```
 
-**To use your own data**, export the same four files with the same column names and run `python3 -m dso_agent analyze --data path/to/folder`. Include at least nine months of invoices, because the oldest point on the trend looks back 90 days. Missing files, duplicate invoices, invalid dates, mixed currencies and similar problems stop the run with a clear message. Read the data note in [HUMAN_IN_THE_LOOP.md](HUMAN_IN_THE_LOOP.md) first.
+**To use your own data**, export the first four files with the same column names, enter your ledger balance in the fifth, and run `python3 -m dso_agent analyze --data path/to/folder`. Include at least nine months of invoices, because the oldest point on the trend looks back 90 days. Missing files, duplicate invoices, invalid dates, mixed currencies and similar problems stop the run with a clear message. Read the data note in [HUMAN_IN_THE_LOOP.md](HUMAN_IN_THE_LOOP.md) first.
 
 ---
 
@@ -184,8 +199,8 @@ CHANGELOG.md                 what changed
 .claude/commands/            /dso-run and /dso-explain
 .claude/hooks/guard.py       blocks Claude from approving or changing the audit log
 .claude/settings.json        what Claude may run and may not edit
-dso_agent/                   Python engine: config, data, calc, bridge, accounts, facts,
-                             commentary, dashboard, approval, audit, engine, cli
+dso_agent/                   Python engine: config, data, calc, bridge, accounts, ledger,
+                             facts, commentary, dashboard, approval, audit, engine, cli
 templates/commentary.md      outline of the commentary
 data/                        synthetic inputs
 docs/                        dashboard picture and process diagram

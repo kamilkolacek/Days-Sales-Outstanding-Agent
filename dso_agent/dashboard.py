@@ -10,6 +10,8 @@ from datetime import date, datetime
 from html import escape
 from math import ceil, floor
 
+from . import ledger
+
 MINUS = "\u2212"
 
 
@@ -107,6 +109,14 @@ def _headlines(a: dict) -> str:
         _tile("Collection Effectiveness", _num(p["collection_effectiveness_index"], "%"),
               c["collection_effectiveness_index"], "points", s, True, "Share of collectible AR collected"),
     ]) + "</section>"
+
+
+# --------------------------------------------------------- general ledger ----
+def _ledger(a: dict) -> str:
+    status = ledger.result(a)["status"]
+    icon, tone = {"MATCHES": ("\u2713", "good"), "DIFFERS": ("!", "bad")}.get(status, ("?", "muted"))
+    return (f"<section class='card ledger {tone}'><b aria-hidden='true'>{icon}</b><div>"
+            f"<h2>{ledger.headline(a)}</h2><p class='sub'>{ledger.detail(a)}</p></div></section>")
 
 
 # ------------------------------------------------------------------ trend ----
@@ -269,6 +279,8 @@ p{margin:0}.sub,.muted{color:var(--ink2)}.sub{font-size:13px;margin-top:2px}.sma
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .tile .value{font-size:40px;font-weight:600;line-height:1.2}
 .delta{font-weight:600}.good{color:var(--good)}.bad{color:var(--bad)}
+.ledger{display:flex;gap:14px;align-items:center;padding:14px 20px;border-left:4px solid currentColor}
+.ledger>b{font-size:20px}.ledger h2{font-size:15px;color:var(--ink)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:16px}.two>div{min-width:0}
 .trend{padding:20px 96px 28px 26px}.plot{position:relative;height:210px}
@@ -340,6 +352,7 @@ def render(a: dict, commentary: str | None = None, approval: dict | None = None)
 <header><h1>Lumina Streaming Co. DSO dashboard</h1>
 <p class="muted">As of {_day(a['as_of'])}. {_approval(approval)} Synthetic data.</p></header>
 {_headlines(a)}
+{_ledger(a)}
 {_commentary(commentary) if commentary else ''}
 {_bridges(a)}
 <div class="pair">{_trend(a)}{_aging(a)}</div>

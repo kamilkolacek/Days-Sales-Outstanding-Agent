@@ -7,14 +7,14 @@ number. This file checks the draft and fills each blank from the analysis.
   K2  Every blank is a fact Python calculated.
   K3  No number is typed by hand, in digits or in words.
   K4  A customer's number follows that customer's name in the same sentence.
-  K5  The required sections are there, every top account is named, and disputes
-      and data gaps are disclosed.
+  K5  The required sections are there, every top account is named, and disputes,
+      data gaps and any general ledger difference are disclosed.
   K6  No links, email addresses or HTML."""
 from __future__ import annotations
 
 import re
 
-from . import facts as F
+from . import facts as F, ledger
 
 SECTIONS = ["Summary", "Why DSO moved", "Accounts to act on", "Data gaps"]
 BLANK = re.compile(r"\{\{\s*([^{}]*?)\s*\}\}")
@@ -91,6 +91,10 @@ def check(text: str, a: dict) -> list[str]:
     for k in facts:
         if k.endswith((".undated.amount", ".undated.dso_moved")) and k not in gaps:
             errors.append(f"K5: 'Data gaps' must state {{{{{k}}}}}")
+
+    if ledger.result(a)["status"] != "MATCHES" and "ledger.compared" not in gaps:
+        errors.append("K5: total AR has not been tied to the general ledger, so 'Data gaps' must say: "
+                      "The general ledger balance {{ledger.compared}} total AR")
 
     if re.search(r"https?:|www\.|\S@\S|[<>]|\]\(", body):
         errors.append("K6: links, email addresses and HTML are not allowed")
