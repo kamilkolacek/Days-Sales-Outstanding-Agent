@@ -126,9 +126,23 @@ You also see the result before you approve. A difference doesn't block approval,
 The dashboard says "Not yet approved" until a person runs `approve`. The command shows the commentary, asks the person to type the run ID, and stamps the dashboard with their name and the time.
 
 - **Only listed people can approve.** They are in `APPROVERS` in [`dso_agent/config.py`](dso_agent/config.py). Sam Rivera is a made-up example. If you copy this repo, put your own name there.
-- **Claude can't approve.** The command needs a person at a terminal, and a guard hook blocks the known ways for Claude to run it or fake a terminal.
+- **Claude can't approve.** The command needs a person at a terminal, and the guard below blocks Claude from running it.
 - **Any change cancels it.** The approval is saved with a fingerprint of the numbers, the commentary and the dashboard. If one changes, `validate` or `status` cancels the approval and the stamp comes off.
 - **It leaves a record.** Each run has an `audit_log.jsonl`. Editing an earlier entry breaks the log, and the approval no longer counts.
+
+### A guard on every command
+
+Before Claude runs a terminal command, [`.claude/hooks/guard.py`](.claude/hooks/guard.py) reads the whole command and blocks it if it would:
+
+| Blocked | Example |
+|---|---|
+| Approve a run or fake a terminal | `python3 -m dso_agent approve` |
+| Change the data, results, settings or the guard itself | `sed -i ... data/ar_aging.csv` |
+| Send anything out | `curl`, `mail`, `scp` |
+| Undo a person's changes or publish a run | `git reset --hard`, `git add --force` |
+| Do something the guard can't read | text piped into a shell |
+
+Reading those files is fine, and a normal `/dso-run` isn't affected. The guard only applies to Claude, not to you. It is a safety net against mistakes, not a sandbox.
 
 [HUMAN_IN_THE_LOOP.md](HUMAN_IN_THE_LOOP.md) lists who decides what, and what this version doesn't enforce.
 
@@ -197,7 +211,7 @@ INSTRUCTIONS.md              step-by-step setup, use and troubleshooting
 HUMAN_IN_THE_LOOP.md         who decides what, and known limitations
 CHANGELOG.md                 what changed
 .claude/commands/            /dso-run and /dso-explain
-.claude/hooks/guard.py       blocks Claude from approving or changing the audit log
+.claude/hooks/guard.py       checks every command and file edit before Claude makes it
 .claude/settings.json        what Claude may run and may not edit
 dso_agent/                   Python engine: config, data, calc, bridge, accounts, ledger,
                              facts, commentary, dashboard, approval, audit, engine, cli

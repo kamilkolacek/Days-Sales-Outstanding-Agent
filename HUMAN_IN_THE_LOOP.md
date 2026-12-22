@@ -42,8 +42,8 @@ The calculation engine (`dso_agent`) and the Claude Code workflow that writes th
 | Ledger differences disclosed | Python compares the totals to the cent; the dashboard and `approve` show the result; `validate` rejects a draft that leaves out a difference or a missing check |
 | No approval by the agent | Settings deny rule, `.claude/hooks/guard.py`, the approver list, and a check that a person is at the terminal |
 | Approvals stay true | Each one is logged with a SHA-256 fingerprint of the numbers, commentary and dashboard; `validate` and `status` cancel it if any of them changed |
-| No sending | There is no send code in the repo |
-| Data and results are protected | Deny rules in `.claude/settings.json` |
+| No sending | There is no send code in the repo, and `.claude/hooks/guard.py` blocks network, email and file-transfer commands |
+| Data, results, settings and the guard are protected | Deny rules in `.claude/settings.json` for file edits, and `.claude/hooks/guard.py` for terminal commands and scripts |
 | No invented causes, sound advice | **Not enforced by code.** Instructions in `CLAUDE.md`, and the controller's review |
 
 ## Known limitations
@@ -52,7 +52,10 @@ The calculation engine (`dso_agent`) and the Claude Code workflow that writes th
 - **A change is noticed when `validate` or `status` runs,** not at the moment it happens. A copy of the dashboard that was already shared keeps its approval stamp. Run `status` just before you share it.
 - **Someone with full access could rebuild the whole audit log.** Keep the audit log code that `approve` prints somewhere else, such as in the close checklist. A rebuilt log won't match it.
 - **One approver is enough.** There is no two-person rule.
-- **The guard hook covers approval and the audit log only.** Other protected files are covered by rules for Claude's file-editing tools, which don't inspect every shell command.
+- **The guard hook is a safety net, not a sandbox.** It catches mistakes and shortcuts. Code written to hide what it does could still get past it, and so could a program it can't read, such as a build tool. Claude Code still asks before it runs a command that isn't on the allow list, so read those prompts.
+- **The guard only runs in a trusted folder.** Claude Code ignores a project's hooks until you accept its "trust this folder" question.
+- **The guard doesn't check connectors.** If you have connected email or Slack to Claude Code, only the instructions in `CLAUDE.md` stop Claude from sharing a run there.
+- **The guard doesn't protect the calculation code.** Claude can propose edits to `dso_agent/` other than `config.py`. The tests and your review cover those.
 - **The ledger check compares totals only.** It can't tell whether the balance was really taken from the ledger, or find errors that cancel out. A difference is flagged but doesn't block approval.
 - **The checks can't judge meaning.** A sentence can have the right number and still draw the wrong conclusion.
 
