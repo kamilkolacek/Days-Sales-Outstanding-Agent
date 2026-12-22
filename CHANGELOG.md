@@ -8,6 +8,7 @@ Nothing has been released yet. These changes will make up version 0.1.0.
 
 ### Added
 
+- **Instructions** (2026-12-22): `INSTRUCTIONS.md` explains how to set up and run the agent, step by step, with troubleshooting.
 - **README, process diagram and sample run** (2026-12-22): a full guide, a one-page picture of the workflow, and a complete example in `examples/sample-run/`. Tests check that the example still matches the code.
 - **Human-in-the-loop policy** (2026-12-22): `HUMAN_IN_THE_LOOP.md` says who decides what, and what this version doesn't enforce.
 - **Claude's commentary** (2026-12-22): Claude writes the text with blanks, and Python fills in every number. `validate` checks the draft and adds it to the dashboard. Includes `CLAUDE.md` and the `/dso-run` and `/dso-explain` commands.

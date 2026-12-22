@@ -31,6 +31,8 @@ See a complete example, written by Claude with `/dso-run`, in [`examples/sample-
 
 ## 5-minute quickstart
 
+New to this? [INSTRUCTIONS.md](INSTRUCTIONS.md) goes through each step, with fixes for common problems.
+
 **You need:** Python 3.10+ and [Claude Code](https://docs.claude.com/en/docs/claude-code/overview). There are no packages to install.
 
 ```bash
@@ -158,6 +160,7 @@ data/disputes.csv           open disputes
 
 ```
 CLAUDE.md                    agent instructions and hard rules
+INSTRUCTIONS.md              step-by-step setup, use and troubleshooting
 HUMAN_IN_THE_LOOP.md         who decides what, and known limitations
 CHANGELOG.md                 what changed
 .claude/commands/            /dso-run and /dso-explain
