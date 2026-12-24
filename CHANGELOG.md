@@ -8,6 +8,7 @@ Nothing has been released yet. These changes will make up version 0.1.0.
 
 ### Added
 
+- **Row-by-row dashboard tie-out** (2026-12-24): new tests read every table and headline off the dashboard and check each cell against the exact analysis entry it should show, so two figures that trade places are caught. The existing check only confirms each number appears somewhere in the analysis.
 - **General ledger check** (2026-12-22): enter the ledger balance in `gl_balance.csv`, and the agent compares it with total AR to the cent. A difference, or a missing balance, is shown on the dashboard and before approval, and the commentary has to disclose it.
 - **Second approver** (2026-12-22): Kamil Kolacek, as controller, joins the made-up Sam Rivera on the approver list. Either one can approve a run.
 - **Recorded approvals** (2026-12-22): `approve` saves who approved a run and when, and stamps the dashboard. `status` shows whether the approval still counts. Changing the numbers, commentary or dashboard cancels it. Claude can't approve.
