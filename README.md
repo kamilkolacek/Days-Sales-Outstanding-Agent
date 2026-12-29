@@ -17,7 +17,7 @@ Part of an order-to-cash (O2C) agent series with [collections-agent](https://git
 
 ## Media
 
-**[DSO Agent Overview Video](media/DSO%20Agent%20Overview%20Video.mp4)** (45 seconds, 1080p, with music): the whole process on the sample data, from loading the data and tying AR to the ledger to the DSO bridge, the accounts to act on, Claude's commentary and the approval step. Every figure in it comes from the files in [`data/`](data/) and the run in [`examples/sample-run/`](examples/sample-run/).
+**<a href="media/DSO%20Agent%20Overview%20Video.mp4">DSO Agent Overview Video</a>** (45 seconds, 1080p, with music): the whole process on the sample data, from loading the data and tying AR to the ledger to the DSO bridge, the accounts to act on, Claude's commentary and the approval step. Every figure in it comes from the files in [`data/`](data/) and the run in [`examples/sample-run/`](examples/sample-run/).
 
 ---
 
