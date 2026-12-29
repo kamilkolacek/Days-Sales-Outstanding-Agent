@@ -17,6 +17,8 @@ Part of an order-to-cash (O2C) agent series with [collections-agent](https://git
 
 ## Media
 
+**[DSO Agent Step-by-Step Video](media/DSO-Agent-Step-by-Step-Video.mp4)** (2 minutes 8 seconds, 1080p, narrated): the agent working through one month-end read, step by step: loading and checking the data, tying AR to the general ledger, measuring DSO, the bridge, the accounts to act on, Claude's commentary and its six checks, and how approval works. The screens are generic mock-ups of the sample data, every figure comes from a fresh run of `python3 -m dso_agent analyze`, and the voice is Kokoro (Apache 2.0, open source) with an original music bed.
+
 **<a href="media/DSO%20Agent%20Overview%20Video.mp4">DSO Agent Overview Video</a>** (45 seconds, 1080p, with music): the whole process on the sample data, from loading the data and tying AR to the ledger to the DSO bridge, the accounts to act on, Claude's commentary and the approval step. Every figure in it comes from the files in [`data/`](data/) and the run in [`examples/sample-run/`](examples/sample-run/).
 
 ---
@@ -224,7 +226,7 @@ dso_agent/                   Python engine: config, data, calc, bridge, accounts
 templates/commentary.md      outline of the commentary
 data/                        synthetic inputs
 docs/                        dashboard picture and process diagram
-media/                       45-second overview video
+media/                       narrated step-by-step video and 45-second overview video
 examples/sample-run/         a complete example run
 tests/                       automated tests
 .github/workflows/tests.yml  runs the tests on Python 3.10 to 3.13
