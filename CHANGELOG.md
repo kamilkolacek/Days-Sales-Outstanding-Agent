@@ -8,6 +8,7 @@ Nothing has been released yet. These changes will make up version 0.1.0.
 
 ### Added
 
+- **Narrated step-by-step video** (2026-12-29): `media/DSO-Agent-Step-by-Step-Video.mp4`, about two minutes, beside the 45-second overview video. Every figure in it comes from a fresh run on the sample data.
 - **Row-by-row dashboard tie-out** (2026-12-24): new tests read every table and headline off the dashboard and check each cell against the exact analysis entry it should show, so two figures that trade places are caught. The existing check only confirms each number appears somewhere in the analysis.
 - **Stricter command guard** (2026-12-22): the guard hook now checks what every terminal command and script would change. It blocks changes to the data, results and settings, sending anything out, undoing a person's changes with Git, and commands it can't read. Reading files is still allowed.
 - **General ledger check** (2026-12-22): enter the ledger balance in `gl_balance.csv`, and the agent compares it with total AR to the cent. A difference, or a missing balance, is shown on the dashboard and before approval, and the commentary has to disclose it.
