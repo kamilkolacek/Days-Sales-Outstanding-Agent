@@ -25,6 +25,8 @@ cd Days-Sales-Outstanding-Agent
 claude
 ```
 
+If it asks whether you trust the folder, say yes. The guard that keeps Claude away from the data and approvals only works in a trusted folder.
+
 **3. Type `/dso-run`.** Claude calculates the numbers, writes the commentary, checks it and stops. If it asks permission to run a `python3 -m dso_agent` command, say yes.
 
 **4. Open the dashboard.** Claude tells you where it is. Each run has its own folder in `output/runs/`:
@@ -114,6 +116,7 @@ The windows, aging buckets, number of accounts shown and approvers are in [`dso_
 | `No runs yet` | Run `python3 -m dso_agent analyze` first |
 | `No commentary yet` | Claude hasn't written the draft for this run. Type `/dso-run` in Claude Code |
 | `FAIL: ... problem(s)` | The draft broke a rule. Claude normally fixes this itself. If not, ask it to fix the draft and validate again |
+| `Blocked by .claude/hooks/guard.py` | Claude tried something only a person may do. If it really is needed, do it yourself in a normal terminal |
 | `... is not an authorized approver` | Use a name from `APPROVERS` in `dso_agent/config.py`, or add yours there |
 | `'approve' must be run by a person` | Run it in a normal terminal, not through Claude Code |
 | `APPROVAL CANCELLED` or `CANCELLED` | Something changed after the approval. Review the run and approve it again |

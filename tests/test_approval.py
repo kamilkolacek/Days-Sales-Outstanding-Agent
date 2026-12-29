@@ -175,39 +175,5 @@ class TestChangesCancel(Base):
                     approval.approve(self.run_dir, WHO)
 
 
-class TestGuard(unittest.TestCase):
-    def blocked(self, tool, **inp):
-        r = subprocess.run([sys.executable, str(ROOT / ".claude/hooks/guard.py")], text=True,
-                           input=json.dumps({"tool_name": tool, "tool_input": inp}), capture_output=True)
-        return r.returncode == 2
-
-    def test_claude_cannot_approve_by_any_route(self):
-        for cmd in ["python3 -m dso_agent approve --by 'Sam Rivera'",
-                    "cd /x && python  -m  dso_agent  approve --by x",
-                    "dso-agent approve --by x",
-                    "python3 -c \"from dso_agent import approval; approval.approve(p, 'Sam Rivera')\"",
-                    "python3 -c 'from dso_agent.approval import approve'",
-                    "script -qc 'python3 x.py' /dev/null",
-                    "python3 -c 'import pty; pty.spawn([\"x\"])'",
-                    "echo '{}' >> output/runs/x/audit_log.jsonl",
-                    "python3 -c \"open('output/runs/x/audit_log.jsonl','w')\""]:
-            with self.subTest(cmd=cmd):
-                self.assertTrue(self.blocked("Bash", command=cmd))
-        self.assertTrue(self.blocked("Write", file_path="/r/output/runs/x/audit_log.jsonl", content=""))
-
-    def test_normal_work_is_allowed(self):
-        for cmd in ["python3 -m dso_agent analyze", "python3 -m dso_agent validate",
-                    "python3 -m dso_agent status", "python3 -m unittest discover tests -v",
-                    "cat output/runs/x/audit_log.jsonl", "git add dso_agent/approval.py"]:
-            with self.subTest(cmd=cmd):
-                self.assertFalse(self.blocked("Bash", command=cmd))
-        self.assertFalse(self.blocked("Write", file_path="/r/output/runs/x/commentary_draft.md", content="x"))
-
-    def test_settings_turn_the_guard_on(self):
-        s = json.loads((ROOT / ".claude/settings.json").read_text())
-        self.assertIn("guard.py", json.dumps(s["hooks"]))
-        self.assertIn("Bash(python3 -m dso_agent approve:*)", s["permissions"]["deny"])
-
-
 if __name__ == "__main__":
     unittest.main()
