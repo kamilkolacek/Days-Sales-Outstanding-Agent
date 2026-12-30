@@ -228,9 +228,16 @@ data/                        synthetic inputs
 docs/                        dashboard picture and process diagram
 media/                       narrated step-by-step video and 45-second overview video
 examples/sample-run/         a complete example run
+client docs/                 memos, board presentation, dashboard, pitch deck and guide for clients
 tests/                       automated tests
 .github/workflows/tests.yml  runs the tests on Python 3.10 to 3.13
 ```
+
+---
+
+## Client docs
+
+<a href="client%20docs/"><code>client docs/</code></a> holds consulting materials built from a fresh run on the sample data, each as a PDF: an executive memo to the CFO, a controls and risk memo, a board presentation, a two-page DSO dashboard, a client pitch deck with a 4-week pilot, and an overview and instructions guide. The decks are also editable PowerPoint.
 
 ---
 
